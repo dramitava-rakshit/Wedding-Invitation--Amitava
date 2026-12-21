@@ -203,7 +203,7 @@ export function RsvpAndBlessingsSection() {
                     <p className="mt-0.5 text-xs text-[#5C4F45]">
                       {lang === "bn"
                         ? "অনুষ্ঠানে উপস্থিত থাকছি"
-                        : "Save me a seat at the Rajbari feast"}
+                        : "Save me a seat at the wedding feast"}
                     </p>
                   </button>
 
