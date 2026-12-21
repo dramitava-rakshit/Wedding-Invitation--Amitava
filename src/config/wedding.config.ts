@@ -833,7 +833,7 @@ export const weddingConfig: WeddingConfig = {
       ),
       mapsUrl: env(
         process.env.NEXT_PUBLIC_EVENT4_MAPS_URL,
-        "https://www.google.com/maps/search/?api=1&query=Keotara+Jhapandanga+Burdwan"
+        "https://maps.app.goo.gl/xkHcLGbwq8z1LwUBA"
       ),
       illustration: env(
         process.env.NEXT_PUBLIC_EVENT4_PHOTO_URL,
