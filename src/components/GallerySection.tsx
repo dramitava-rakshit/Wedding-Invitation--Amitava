@@ -86,14 +86,31 @@ export function GallerySection() {
                   className="group w-full text-left rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC] p-3.5 shadow-[0_14px_34px_rgba(27,20,16,0.05)] hover:border-[var(--color-gold)] transition-all cursor-pointer"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#FAF5EC]">
+                    {item.objectFit === "contain" && (
+                      <Image
+                        src={item.src}
+                        alt=""
+                        fill
+                        aria-hidden="true"
+                        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px"
+                        className="object-cover scale-110 blur-xl opacity-45"
+                      />
+                    )}
                     <Image
                       src={item.src}
                       alt={item.caption.en}
                       fill
                       sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px"
-                      className={`transition-transform duration-500 group-hover:scale-105 ${
+                      style={
+                        item.objectPosition
+                          ? { objectPosition: item.objectPosition }
+                          : undefined
+                      }
+                      className={`relative z-[1] transition-transform duration-500 group-hover:scale-105 ${
                         item.src.startsWith("/illustrations/")
                           ? "object-contain illustration-blend"
+                          : item.objectFit === "contain"
+                          ? "object-contain"
                           : "object-cover"
                       }`}
                     />

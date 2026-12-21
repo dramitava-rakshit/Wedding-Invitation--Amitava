@@ -10,7 +10,6 @@ import {
   Clock,
   ExternalLink,
   MapPin,
-  Shirt,
 } from "lucide-react";
 import { useWedding } from "@/context/WeddingContext";
 import { downloadIcsEvent } from "@/lib/weddingUtils";
@@ -57,8 +56,8 @@ export function RitualsSection() {
             }`}
           >
             {lang === "bn"
-              ? "আশীর্বাদ থেকে বৌভাত—প্রতিটি মাঙ্গলিক আচারের সময়সূচী, সাজপোশাকের রঙ ও স্থান।"
-              : "From dawn turmeric rituals to candlelit Rajbari feasts—explore timings, dress palettes, and the stories behind every Bengali ceremony."}
+              ? "আশীর্বাদ থেকে বৌভাত—প্রতিটি মাঙ্গলিক আচারের সময়সূচী, স্থান ও তাৎপর্য।"
+              : "From dawn turmeric rituals to festive feasts—explore timings, venues, and the stories behind every Bengali ceremony."}
           </p>
         </div>
 
@@ -195,37 +194,6 @@ export function RitualsSection() {
                         </p>
                       </div>
                     </div>
-
-                    {/* Dress Code + Curated Color Palette Swatches */}
-                    <div className="flex items-start gap-3 pt-1 border-t border-[var(--color-hairline)]">
-                      <Shirt className="w-4 h-4 text-[var(--color-gold)] mt-0.5 shrink-0" />
-                      <div className="flex-1">
-                        <p
-                          className={`text-xs text-[#463B33] ${
-                            lang === "bn" ? "font-bn text-sm" : ""
-                          }`}
-                        >
-                          <span className="uppercase tracking-[0.14em] text-[10px] text-[#7A6A5B] mr-2">
-                            {lang === "bn" ? "সাজপোশাক:" : "Attire:"}
-                          </span>
-                          {event.dressCode[lang]}
-                        </p>
-                        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                          {event.paletteSwatches.map((swatch) => (
-                            <span
-                              key={swatch.name}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-hairline)] bg-[#FAF5EC] px-2.5 py-0.5 text-[10px] text-[#5C4F45]"
-                            >
-                              <span
-                                className="w-2.5 h-2.5 rounded-full border border-black/15"
-                                style={{ backgroundColor: swatch.hex }}
-                              />
-                              <span>{swatch.name}</span>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
                   </div>
 
                   {/* Interactive Cultural Ritual Explainer Accordion */}
@@ -281,7 +249,7 @@ export function RitualsSection() {
                       onClick={() =>
                         downloadIcsEvent({
                           title: `${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en} — ${event.name.en}`,
-                          description: `${event.subtitle.en}. Attire: ${event.dressCode.en}`,
+                          description: event.subtitle.en,
                           location: `${event.venueName.en}, ${event.venueAddress}`,
                           startIso: event.startIso,
                           endIso: event.endIso,

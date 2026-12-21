@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { Disc3, Pause, Play } from "lucide-react";
 import { useWedding } from "@/context/WeddingContext";
 
@@ -42,9 +43,14 @@ export function EditorialNavbar() {
           className="flex items-center gap-2 group shrink-0"
           aria-label="Back to top"
         >
-          <span className="w-8 h-8 rounded-full border border-[var(--color-gold)]/70 bg-[var(--color-sindoor)] text-[#FAF5EC] flex items-center justify-center font-editorial italic text-xs tracking-wider shadow-sm group-hover:scale-105 transition-transform shrink-0">
-            {config.couple.bride.initials.en}
-            {config.couple.groom.initials.en}
+          <span className="relative w-9 h-9 rounded-full border border-[var(--color-gold)]/75 bg-[#FAF5EC] overflow-hidden shadow-sm group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
+            <Image
+              src="/photos/anastomosis-logo.png"
+              alt="অ & M Anastomosis Logo"
+              fill
+              sizes="36px"
+              className="object-contain scale-[1.04] illustration-blend"
+            />
           </span>
           <span className="hidden sm:inline-block whitespace-nowrap font-editorial text-lg tracking-wide text-[#1B1410]">
             {config.couple.bride.firstName[lang]}{" "}

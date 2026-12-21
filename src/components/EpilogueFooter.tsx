@@ -186,18 +186,18 @@ export function EpilogueFooter() {
 
       <div className="relative z-10 mx-auto max-w-3xl text-center">
         {/* Arched Gold-Framed Couple Portrait with Flanking Gachkouto & Kulo */}
-        <div className="relative mx-auto w-[250px] sm:w-[320px] pt-2 pb-4">
-          <div className="relative aspect-[4/4.6] w-full rounded-t-[200px] rounded-b-xl border-2 border-[#E6C275] bg-[#FAF5EC] p-2 shadow-[0_24px_65px_rgba(24,2,5,0.52)] overflow-hidden">
-            <div className="relative w-full h-full rounded-t-[190px] rounded-b-lg overflow-hidden bg-[#FAF5EC]">
+        <div className="relative mx-auto w-[270px] sm:w-[380px] pt-2 pb-4">
+          <div className="relative aspect-[5/4] w-full rounded-t-[190px] rounded-b-xl border-2 border-[#E6C275] bg-[#FAF5EC] p-2 shadow-[0_24px_65px_rgba(24,2,5,0.52)] overflow-hidden">
+            <div className="relative w-full h-full rounded-t-[180px] rounded-b-lg overflow-hidden bg-[#FAF5EC]">
               <Image
                 src={config.couple.footerPhotoUrl}
                 alt={`${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}`}
                 fill
-                sizes="(max-width: 640px) 250px, 320px"
+                sizes="(max-width: 640px) 270px, 380px"
                 className={
                   isIllustration
                     ? "object-contain illustration-blend"
-                    : "object-cover object-top"
+                    : "object-cover object-[49%_22%]"
                 }
               />
             </div>
@@ -221,13 +221,13 @@ export function EpilogueFooter() {
 
         {/* Poetic Gold Calligraphic Closing Quote */}
         <blockquote
-          className={`mt-4 text-2xl sm:text-4xl md:text-[2.65rem] text-[#F2CD7E] leading-[1.35] max-w-2xl mx-auto ${
+          className={`mt-4 text-[#F2CD7E] max-w-3xl mx-auto whitespace-pre-line ${
             lang === "bn"
-              ? "font-bn font-bold"
-              : "font-editorial italic font-medium"
+              ? "font-bn font-bold text-xl sm:text-3xl md:text-[2.1rem] leading-[1.55]"
+              : "font-editorial italic font-medium text-2xl sm:text-4xl md:text-[2.65rem] leading-[1.35]"
           }`}
         >
-          “{config.epilogue.quote[lang]}”
+          “{config.epilogue.quote[lang].replace(/\\n/g, "\n")}”
         </blockquote>
 
         {/* Awaiting Signature */}

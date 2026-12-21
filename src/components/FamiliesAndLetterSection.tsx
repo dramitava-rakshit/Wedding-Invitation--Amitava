@@ -150,7 +150,7 @@ export function FamiliesAndLetterSection() {
             </p>
             <SplitHeading
               as="h2"
-              text={lang === "bn" ? "পাত্র ও পাত্রী" : "Groom & Bride"}
+              text={lang === "bn" ? "পাত্রী ও পাত্র" : "Bride & Groom"}
               className={`mt-2 text-4xl sm:text-6xl text-[#F0CE84] ${
                 lang === "bn"
                   ? "font-bn font-bold"
@@ -159,39 +159,10 @@ export function FamiliesAndLetterSection() {
             />
           </div>
 
-          {/* Groom & Bride Arched Portrait Cards Joined by Ganthchhora */}
-          <div className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-11 gap-8 lg:gap-4 items-center">
-            {/* Left Arch Card: Groom (পাত্র) */}
-            <div className="lg:col-span-5">
-              <HeritageArchCard
-                roleLabel={lang === "bn" ? "পাত্র" : "Groom"}
-                fullName={groom.fullName[lang]}
-                photoUrl={groom.photoUrl}
-                fatherLabel={lang === "bn" ? "পিতা" : "Father"}
-                fatherName={groom.father[lang]}
-                motherLabel={lang === "bn" ? "মাতা" : "Mother"}
-                motherName={groom.mother[lang]}
-                addressLabel={lang === "bn" ? "ঠিকানা" : "Address"}
-                addressText={groom.address[lang]}
-                lang={lang}
-              />
-            </div>
-
-            {/* Center Ganthchhora Sacred Marriage Knot */}
-            <div className="lg:col-span-1 flex flex-col items-center justify-center py-2">
-              <GanthchhoraKnot className="w-24 h-16" />
-              <span className="mt-2 font-bn text-sm sm:text-base text-[#F0CE84] tracking-wide">
-                গাঁটছড়া
-              </span>
-              {lang === "en" && (
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#FAF5EC]/65 mt-0.5">
-                  Sacred Knot
-                </span>
-              )}
-            </div>
-
-            {/* Right Arch Card: Bride (পাত্রী) */}
-            <div className="lg:col-span-5">
+          {/* Bride & Groom Arched Portrait Cards Joined by Ganthchhora */}
+          <div className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-8 lg:gap-6 items-center">
+            {/* Left Arch Card: Bride (পাত্রী) */}
+            <div className="w-full flex justify-center">
               <HeritageArchCard
                 roleLabel={lang === "bn" ? "পাত্রী" : "Bride"}
                 fullName={bride.fullName[lang]}
@@ -202,6 +173,35 @@ export function FamiliesAndLetterSection() {
                 motherName={bride.mother[lang]}
                 addressLabel={lang === "bn" ? "ঠিকানা" : "Address"}
                 addressText={bride.address[lang]}
+                lang={lang}
+              />
+            </div>
+
+            {/* Center Ganthchhora Sacred Marriage Knot */}
+            <div className="flex flex-col items-center justify-center text-center px-2 py-2 shrink-0">
+              <GanthchhoraKnot className="w-24 h-16 shrink-0" />
+              <span className="mt-2 font-bn text-sm sm:text-base text-[#F0CE84] tracking-wide whitespace-nowrap">
+                গাঁটছড়া
+              </span>
+              {lang === "en" && (
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#FAF5EC]/65 mt-0.5 whitespace-nowrap text-center">
+                  Sacred Knot
+                </span>
+              )}
+            </div>
+
+            {/* Right Arch Card: Groom (পাত্র) */}
+            <div className="w-full flex justify-center">
+              <HeritageArchCard
+                roleLabel={lang === "bn" ? "পাত্র" : "Groom"}
+                fullName={groom.fullName[lang]}
+                photoUrl={groom.photoUrl}
+                fatherLabel={lang === "bn" ? "পিতা" : "Father"}
+                fatherName={groom.father[lang]}
+                motherLabel={lang === "bn" ? "মাতা" : "Mother"}
+                motherName={groom.mother[lang]}
+                addressLabel={lang === "bn" ? "ঠিকানা" : "Address"}
+                addressText={groom.address[lang]}
                 lang={lang}
               />
             </div>

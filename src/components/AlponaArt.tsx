@@ -92,8 +92,8 @@ export function AlponaMandala({
  * Circular rotating typography seal (React Bits CircularText inspired)
  */
 export function CircularSealText({
-  text = "SHUBHO BIBAHO • শুভ বিবাহ • KOLKATA • 2026 • ",
-  size = 160,
+  text = "SHUBHO BIBAHO • শুভ বিবাহ •",
+  size = 212,
   className = "",
   color = "currentColor",
 }: {
@@ -102,29 +102,81 @@ export function CircularSealText({
   className?: string;
   color?: string;
 }) {
-  const id = `circle-seal-${size}`;
+  const reactId = React.useId().replace(/:/g, "");
+  const id = `circle-seal-${reactId}`;
+  const pathRadius = 80;
+  const circumference = 2 * Math.PI * pathRadius;
+  const cardinals = [0, 45, 90, 135, 180, 225, 270, 315];
+  const trimmedText = text.trim();
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 200 200"
+      fill="none"
       className={`animate-slow-spin select-none ${className}`}
       aria-hidden="true"
     >
       <defs>
         <path
           id={id}
-          d="M 100, 100 m -78, 0 a 78,78 0 1,1 156,0 a 78,78 0 1,1 -156,0"
+          d={`M 100, ${100 - pathRadius} a ${pathRadius},${pathRadius} 0 1,1 0,${pathRadius * 2} a ${pathRadius},${pathRadius} 0 1,1 0,-${pathRadius * 2}`}
         />
       </defs>
+
+      {/* Recreated concentric heritage seal rings */}
+      <circle
+        cx="100"
+        cy="100"
+        r="95"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.7"
+        strokeOpacity="0.45"
+        strokeDasharray="2.5 5"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="91"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.6"
+        strokeOpacity="0.32"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="69"
+        fill="none"
+        stroke={color}
+        strokeWidth="0.65"
+        strokeOpacity="0.35"
+      />
+      {cardinals.map((angle) => (
+        <circle
+          key={angle}
+          cx="100"
+          cy="5"
+          r="1.35"
+          fill={color}
+          fillOpacity="0.6"
+          transform={`rotate(${angle} 100 100)`}
+        />
+      ))}
+
       <text
         fill={color}
-        fontSize="10.2"
-        letterSpacing="3.4"
+        fontSize="8.8"
+        letterSpacing="2.4"
+        textLength={Math.round(circumference - 16)}
+        lengthAdjust="spacing"
+        dominantBaseline="central"
         className="font-ui uppercase font-medium"
       >
         <textPath href={`#${id}`} startOffset="0%">
-          {text}
+          {trimmedText}
         </textPath>
       </text>
     </svg>

@@ -368,7 +368,7 @@ export function RsvpAndBlessingsSection() {
                     placeholder={
                       lang === "bn"
                         ? "আপনার ভালোবাসা ও আশীর্বাদ লিখুন..."
-                        : "Write a warm wish or memory for Rituparna & Anirban..."
+                        : `Write a warm wish or memory for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}...`
                     }
                     className="w-full rounded-xl border border-[var(--color-hairline)] bg-white/80 px-4 py-2.5 text-sm text-[#1B1410] placeholder:text-[#9A8B7D] focus:border-[var(--color-sindoor)] focus:outline-none resize-none"
                   />
@@ -468,29 +468,44 @@ export function RsvpAndBlessingsSection() {
             </div>
 
             <div className="space-y-4 max-h-[540px] overflow-y-auto pr-1">
-              {blessings.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC] p-5 shadow-sm"
-                >
-                  <p className="font-editorial italic text-lg text-[#2C231D] leading-relaxed">
-                    “{item.message}”
+              {blessings.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[var(--color-hairline)] bg-[#FAF5EC]/70 p-8 text-center">
+                  <Heart className="w-6 h-6 mx-auto text-[var(--color-gold)]/70 mb-3" />
+                  <p
+                    className={`text-sm sm:text-base text-[#6D5B4B] leading-relaxed ${
+                      lang === "bn" ? "font-bn" : "font-editorial italic text-lg"
+                    }`}
+                  >
+                    {lang === "bn"
+                      ? "এখনো কোনো আশীর্বাদ নেই। প্রথম শুভাশীর্বাদ বার্তাটি আপনিই লিখুন।"
+                      : `Be the first to leave a blessing for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}.`}
                   </p>
-                  <div className="mt-3 pt-2.5 border-t border-[var(--color-hairline)] flex items-center justify-between gap-2 text-xs">
-                    <div>
-                      <span className="font-semibold text-[#1B1410]">
-                        {item.author}
-                      </span>
-                      <span className="text-[#7A6A5B] ml-2">
-                        · {item.relation}
+                </div>
+              ) : (
+                blessings.map((item) => (
+                  <article
+                    key={item.id}
+                    className="rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC] p-5 shadow-sm"
+                  >
+                    <p className="font-editorial italic text-lg text-[#2C231D] leading-relaxed">
+                      “{item.message}”
+                    </p>
+                    <div className="mt-3 pt-2.5 border-t border-[var(--color-hairline)] flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <span className="font-semibold text-[#1B1410]">
+                          {item.author}
+                        </span>
+                        <span className="text-[#7A6A5B] ml-2">
+                          · {item.relation}
+                        </span>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-wider text-[#9A8B7D]">
+                        {item.timestamp}
                       </span>
                     </div>
-                    <span className="text-[10px] uppercase tracking-wider text-[#9A8B7D]">
-                      {item.timestamp}
-                    </span>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))
+              )}
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { Music, VolumeX, Sparkles } from "lucide-react";
 import { useWedding } from "@/context/WeddingContext";
@@ -96,8 +97,6 @@ export function EntryStoryGate() {
 
   if (isUnmounted || (hasEntered && !isAnimatingOut)) return null;
 
-  const brideInitial = config.couple.bride.initials[lang];
-  const groomInitial = config.couple.groom.initials[lang];
   const brideName = config.couple.bride.firstName[lang];
   const groomName = config.couple.groom.firstName[lang];
 
@@ -169,7 +168,7 @@ export function EntryStoryGate() {
       {/* Central Story Prologue & Interactive Gold-Rimmed Wax Seal */}
       <div
         ref={centerContentRef}
-        className="relative z-10 flex flex-col items-center text-center px-6 max-w-xl"
+        className="relative z-10 flex flex-col items-center text-center px-6 max-w-3xl"
       >
         {/* Sacred Bengali Mantra */}
         <p className="gate-stagger font-bn text-[#F3D79B] text-sm sm:text-base tracking-wide mb-2">
@@ -179,36 +178,38 @@ export function EntryStoryGate() {
           {config.prologue.mantraTranslit}
         </span>
 
-        {/* Interactive Circular Seal + Burnished Gold & Sindoor Wax Crest */}
-        <div className="gate-stagger relative flex items-center justify-center my-2">
-          <CircularSealText
-            size={188}
-            color="#F0D395"
-            text={`SHUBHO BIBAHO • ${config.couple.bride.firstName.en.toUpperCase()} & ${config.couple.groom.firstName.en.toUpperCase()} • KOLKATA • `}
-            className="opacity-90"
-          />
+        {/* Interactive Circular Seal + Burnished Gold & Ivory Anastomosis Crest */}
+        <div className="gate-stagger flex flex-col items-center my-2">
+          <div className="relative flex items-center justify-center">
+            <CircularSealText
+              size={244}
+              color="#F0D395"
+              text={`SHUBHO BIBAHO • ${config.couple.bride.firstName.en.toUpperCase()} & ${config.couple.groom.firstName.en.toUpperCase()} •`}
+              className="w-[216px] h-[216px] sm:w-[248px] sm:h-[248px] opacity-95"
+            />
 
-          <button
-            ref={sealRef}
-            type="button"
-            onClick={() => handleUnseal(true)}
-            aria-label={config.prologue.enterWithMusicLabel[lang]}
-            className="group absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#DFB763] via-[#C39036] to-[#8C5E18] border-2 border-[#FFF1CD]/85 shadow-[0_0_54px_rgba(240,211,149,0.34),inset_0_2px_12px_rgba(255,255,255,0.35)] flex flex-col items-center justify-center cursor-pointer transition-transform duration-500 hover:scale-105 active:scale-95"
-          >
-            <span className="absolute inset-2 rounded-full bg-gradient-to-br from-[#A61724] to-[#650A13] border border-[#F3D79B]/75" />
-            <span
-              className={`relative z-10 text-2xl sm:text-3xl text-[#FFF8EA] tracking-wider ${
-                lang === "bn" ? "font-bn" : "font-editorial italic"
-              }`}
+            <button
+              ref={sealRef}
+              type="button"
+              onClick={() => handleUnseal(true)}
+              aria-label={config.prologue.enterWithMusicLabel[lang]}
+              className="group absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-[#DFB763] via-[#C39036] to-[#8C5E18] border-2 border-[#FFF1CD]/85 shadow-[0_0_54px_rgba(240,211,149,0.34),inset_0_2px_12px_rgba(255,255,255,0.35)] flex items-center justify-center cursor-pointer transition-transform duration-500 hover:scale-105 active:scale-95"
             >
-              {brideInitial}
-              <span className="mx-1 text-[#F3D79B] text-base">✦</span>
-              {groomInitial}
-            </span>
-            <span className="relative z-10 mt-1 text-[9px] tracking-[0.26em] uppercase text-[#F7E5BC]/90 group-hover:text-white transition-colors">
-              Tap Seal
-            </span>
-          </button>
+              <span className="relative w-[88%] h-[88%] rounded-full overflow-hidden bg-[#FAF5EC] border border-[#F3D79B]/85 shadow-inner flex items-center justify-center">
+                <Image
+                  src="/photos/anastomosis-logo.png"
+                  alt="অ & M — Anastomosis Monogram"
+                  fill
+                  priority
+                  sizes="144px"
+                  className="object-contain scale-[1.03] illustration-blend"
+                />
+              </span>
+            </button>
+          </div>
+          <span className="mt-1.5 text-[9px] tracking-[0.3em] uppercase text-[#F7E5BC]/85">
+            Tap Seal
+          </span>
         </div>
 
         {/* Couple Names Title */}
@@ -224,11 +225,13 @@ export function EntryStoryGate() {
 
         {/* Poetic Prologue Story Hook */}
         <p
-          className={`gate-stagger mt-3.5 text-sm sm:text-base text-[#FAF5EC]/85 leading-relaxed max-w-md ${
-            lang === "bn" ? "font-bn" : "font-editorial italic text-lg"
+          className={`gate-stagger mt-3.5 text-[#F0D395] leading-relaxed max-w-2xl whitespace-pre-line ${
+            lang === "bn"
+              ? "font-bn text-lg sm:text-xl"
+              : "font-editorial italic text-xl sm:text-2xl"
           }`}
         >
-          “{config.prologue.preludeLines[lang]}”
+          “{config.prologue.preludeLines[lang].replace(/\\n/g, "\n")}”
         </p>
 
         {/* Primary CTA — Enter with Looping Wedding Music */}

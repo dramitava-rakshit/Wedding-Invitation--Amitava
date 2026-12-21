@@ -193,7 +193,7 @@ export function HeroSection() {
 
                 {/* Editorial Plate Caption */}
                 <div className="mt-3 flex items-center justify-between px-3 pb-1 text-[10px] uppercase tracking-[0.22em] text-[#5C4F45]">
-                  <span>Plate I · Shubho Drishti</span>
+                  <span>Shubho Bibaho</span>
                   <span className="font-bn text-xs tracking-normal text-[var(--color-sindoor)]">
                     {config.couple.hashtag}
                   </span>
@@ -212,7 +212,7 @@ export function HeroSection() {
           "সাত পাক ও মালাবদল",
           config.weddingDate.displayDate.en.toUpperCase(),
           "গায়ে হলুদ ও আশীর্বাদ",
-          "SOVABAZAR RAJBARI · KOLKATA",
+          "MOTHER'S HUT BANQUET · KRISHNAGAR",
           "বৌভাত ও প্রীতিভোজ",
           config.couple.hashtag,
         ]}

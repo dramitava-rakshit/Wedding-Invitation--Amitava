@@ -67,13 +67,15 @@ export function OurStorySection() {
               }`}
             />
           </div>
-          <p
-            className={`max-w-md text-sm sm:text-base text-[#5C4F45] leading-relaxed ${
-              lang === "bn" ? "font-bn" : "font-editorial italic text-lg sm:text-xl"
-            }`}
-          >
-            {config.story.subheading[lang]}
-          </p>
+          {config.story.subheading[lang] && (
+            <p
+              className={`max-w-md text-sm sm:text-base text-[#5C4F45] leading-relaxed ${
+                lang === "bn" ? "font-bn" : "font-editorial italic text-lg sm:text-xl"
+              }`}
+            >
+              {config.story.subheading[lang]}
+            </p>
+          )}
         </div>
 
         {/* Sticky Illustration + Scroll Story Chapters */}
@@ -111,9 +113,9 @@ export function OurStorySection() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-[var(--color-hairline)] flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#5C4F45]">
-                <span>Plate II · Kolkata</span>
+                <span>Sequential Serendipity</span>
                 <span className="font-bn text-xs tracking-normal text-[var(--color-sindoor)]">
-                  কলকাতা · ২০২১ — ২০২৬
+                  ২০১৫ — ২০২৭
                 </span>
               </div>
             </div>
@@ -139,15 +141,19 @@ export function OurStorySection() {
                     {lang === "bn" ? chapter.numberBn : chapter.number}
                   </span>
                   <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-[#5C4F45]">
-                    <span className={lang === "bn" ? "font-bn text-xs tracking-normal" : ""}>
-                      {chapter.date[lang]}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--color-sindoor)]">
-                      <MapPin className="w-3 h-3" />
+                    {chapter.date[lang] && (
                       <span className={lang === "bn" ? "font-bn text-xs tracking-normal" : ""}>
-                        {chapter.location[lang]}
+                        {chapter.date[lang]}
                       </span>
-                    </span>
+                    )}
+                    {chapter.location[lang] && (
+                      <span className="inline-flex items-center gap-1 text-[var(--color-sindoor)]">
+                        <MapPin className="w-3 h-3" />
+                        <span className={lang === "bn" ? "font-bn text-xs tracking-normal" : ""}>
+                          {chapter.location[lang]}
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </div>
 

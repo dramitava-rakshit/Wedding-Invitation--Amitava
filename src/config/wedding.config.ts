@@ -51,6 +51,8 @@ export interface GalleryItem {
   moment: BilingualText;
   aspect: "portrait" | "landscape" | "square";
   year: string;
+  objectPosition?: string;
+  objectFit?: "cover" | "contain";
 }
 
 export interface InitialBlessing {
@@ -178,73 +180,84 @@ export interface WeddingConfig {
 const env = (val: string | undefined, fallback: string): string =>
   val && val.trim().length > 0 ? val.trim() : fallback;
 
-// Couple identity
-const brideFirstEn = env(process.env.NEXT_PUBLIC_BRIDE_NAME_EN, "Rituparna");
-const brideFirstBn = env(process.env.NEXT_PUBLIC_BRIDE_NAME_BN, "ঋতুপর্ণা");
-const brideFullEn = env(process.env.NEXT_PUBLIC_BRIDE_FULL_NAME_EN, `${brideFirstEn} Sen`);
-const brideFullBn = env(process.env.NEXT_PUBLIC_BRIDE_FULL_NAME_BN, `${brideFirstBn} সেন`);
+const extractInitial = (name: string): string => {
+  const cleaned = name
+    .trim()
+    .replace(
+      /^(?:dr\.?|mr\.?|mrs\.?|ms\.?|prof\.?|sri|smt\.?|shri|ডাঃ|ডা\.?|শ্রী|শ্রীমতী|শ্রীমতি)\s+/i,
+      ""
+    )
+    .trim();
+  const source = cleaned.length > 0 ? cleaned : name.trim();
+  return source.charAt(0).toUpperCase();
+};
 
-const groomFirstEn = env(process.env.NEXT_PUBLIC_GROOM_NAME_EN, "Anirban");
-const groomFirstBn = env(process.env.NEXT_PUBLIC_GROOM_NAME_BN, "অনির্বাণ");
-const groomFullEn = env(process.env.NEXT_PUBLIC_GROOM_FULL_NAME_EN, `${groomFirstEn} Chatterjee`);
-const groomFullBn = env(process.env.NEXT_PUBLIC_GROOM_FULL_NAME_BN, `${groomFirstBn} চট্টোপাধ্যায়`);
+// Couple identity
+const brideFirstEn = env(process.env.NEXT_PUBLIC_BRIDE_NAME_EN, "Dr. Medha");
+const brideFirstBn = env(process.env.NEXT_PUBLIC_BRIDE_NAME_BN, "ডাঃ মেধা");
+const brideFullEn = env(process.env.NEXT_PUBLIC_BRIDE_FULL_NAME_EN, "Dr. Medha Dutta");
+const brideFullBn = env(process.env.NEXT_PUBLIC_BRIDE_FULL_NAME_BN, "ডাঃ মেধা দত্ত");
+
+const groomFirstEn = env(process.env.NEXT_PUBLIC_GROOM_NAME_EN, "Dr. Amitava");
+const groomFirstBn = env(process.env.NEXT_PUBLIC_GROOM_NAME_BN, "ডাঃ অমিতাভ");
+const groomFullEn = env(process.env.NEXT_PUBLIC_GROOM_FULL_NAME_EN, "Dr. Amitava Rakshit");
+const groomFullBn = env(process.env.NEXT_PUBLIC_GROOM_FULL_NAME_BN, "ডাঃ অমিতাভ রক্ষিত");
 
 // Main wedding date & muhurat
 const weddingTargetIso = env(
   process.env.NEXT_PUBLIC_WEDDING_DATE_ISO,
-  "2026-12-12T19:15:00+05:30"
+  "2027-01-29T19:15:00+05:30"
 );
 const weddingDisplayEn = env(
   process.env.NEXT_PUBLIC_WEDDING_DATE_EN,
-  "Saturday, 12 December 2026"
+  "Friday, 29th January, 2027"
 );
 const weddingDisplayBn = env(
   process.env.NEXT_PUBLIC_WEDDING_DATE_BN,
-  "শনিবার, ১২ ডিসেম্বর ২০২৬"
+  "শুক্রবার, ২৯শে জানুয়ারি, ২০২৭"
 );
 const panjikaDate = env(
   process.env.NEXT_PUBLIC_PANJIKA_DATE,
-  "২৬শে অগ্রহায়ণ ১৪৩৩ বঙ্গাব্দ"
+  "১৪ই মাঘ, ১৪৩৩"
 );
 
 // Primary venue & real Google Maps link / embed
 const venueNameEn = env(
   process.env.NEXT_PUBLIC_VENUE_NAME_EN,
-  "Sovabazar Rajbari (Thakurdalan Courtyard)"
+  "Mother's Hut Banquet"
 );
 const venueNameBn = env(
   process.env.NEXT_PUBLIC_VENUE_NAME_BN,
-  "শোভাবাজার রাজবাড়ি (ঠাকুরদালান প্রাঙ্গণ)"
+  "মাদার'স হাট"
 );
 const venueAddress1 = env(
   process.env.NEXT_PUBLIC_VENUE_ADDRESS_1,
-  "36 Raja Nabakrishna Street, Shovabazar"
+  "Krishnagar, Nadia"
 );
 const venueAddress2 = env(
   process.env.NEXT_PUBLIC_VENUE_ADDRESS_2,
-  "North Kolkata, West Bengal 700005, India"
+  "West Bengal 741101, India"
 );
 const mapsSearchQuery = `${venueNameEn.split("(")[0].trim()}, ${venueAddress1}, ${venueAddress2}`;
 const googleMapsUrl = env(
   process.env.NEXT_PUBLIC_GOOGLE_MAPS_URL,
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsSearchQuery)}`
+  "https://maps.app.goo.gl/QnWnjapvD3nppYzE7"
 );
 const googleMapsEmbedUrl = env(
   process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL,
   `https://maps.google.com/maps?q=${encodeURIComponent(mapsSearchQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`
 );
 
-// Demo placeholder 9-digit number (buyers replace with their real 10-digit WhatsApp/phone number)
-const hostPhone = env(process.env.NEXT_PUBLIC_HOST_PHONE, "+91 98765 4321");
-const whatsappDigits = env(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "987654321");
+const hostPhone = env(process.env.NEXT_PUBLIC_HOST_PHONE, "7980244748(Medha)");
+const whatsappDigits = env(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "7980244748");
 
 const weddingHashtag = env(
   process.env.NEXT_PUBLIC_HASHTAG,
-  `#${brideFirstEn.slice(0, 4)}Weds${groomFirstEn}`
+  "#অ&M_Anastomosis"
 );
 const heroImage = env(
   process.env.NEXT_PUBLIC_HERO_PHOTO_URL,
-  "/illustrations/hero-couple.jpg"
+  "/photos/couple-hero.jpg"
 );
 
 export const weddingConfig: WeddingConfig = {
@@ -256,7 +269,7 @@ export const weddingConfig: WeddingConfig = {
 
   seo: {
     siteTitle: `${brideFirstEn} & ${groomFirstEn} — Shubho Bibaho | Bengali Wedding`,
-    description: `An editorial Bengali wedding invitation celebrating the union of ${brideFullEn} and ${groomFullEn}. Join us for Ashirbad, Gaye Holud, Shubho Bibaho, and Bou Bhaat.`,
+    description: `An editorial Bengali wedding invitation celebrating the union of ${brideFullEn} and ${groomFullEn}. Join us for Aiburobhat, Gaye Holud, Shubho Bibaho, and Bou Bhaat.`,
   },
 
   couple: {
@@ -264,29 +277,35 @@ export const weddingConfig: WeddingConfig = {
       firstName: { en: brideFirstEn, bn: brideFirstBn },
       fullName: { en: brideFullEn, bn: brideFullBn },
       initials: {
-        en: brideFirstEn.charAt(0).toUpperCase(),
-        bn: brideFirstBn.charAt(0),
+        en: env(
+          process.env.NEXT_PUBLIC_BRIDE_INITIAL_EN,
+          extractInitial(brideFirstEn)
+        ),
+        bn: env(
+          process.env.NEXT_PUBLIC_BRIDE_INITIAL_BN,
+          extractInitial(brideFirstBn)
+        ),
       },
       photoUrl: env(
         process.env.NEXT_PUBLIC_BRIDE_PHOTO_URL,
-        "/illustrations/bride-portrait.jpg"
+        "/photos/bride.jpg"
       ),
       father: {
-        en: env(process.env.NEXT_PUBLIC_BRIDE_FATHER_EN, "Sri Debashis Sen"),
-        bn: env(process.env.NEXT_PUBLIC_BRIDE_FATHER_BN, "শ্রী দেবাশিস সেন"),
+        en: env(process.env.NEXT_PUBLIC_BRIDE_FATHER_EN, "Shri Murari Mohan Dutta"),
+        bn: env(process.env.NEXT_PUBLIC_BRIDE_FATHER_BN, "শ্রী মুরারী মোহন দত্ত"),
       },
       mother: {
-        en: env(process.env.NEXT_PUBLIC_BRIDE_MOTHER_EN, "Smt. Subhra Sen"),
-        bn: env(process.env.NEXT_PUBLIC_BRIDE_MOTHER_BN, "শ্রীমতী শুভ্রা সেন"),
+        en: env(process.env.NEXT_PUBLIC_BRIDE_MOTHER_EN, "Smt. Lakshmirani Dutta"),
+        bn: env(process.env.NEXT_PUBLIC_BRIDE_MOTHER_BN, "শ্রীমতি লক্ষ্মীরাণী দত্ত"),
       },
       address: {
         en: env(
           process.env.NEXT_PUBLIC_BRIDE_ADDRESS_EN,
-          "Ballygunge, Kolkata, West Bengal"
+          "Patrabazar, Krishnagar, Nadia"
         ),
         bn: env(
           process.env.NEXT_PUBLIC_BRIDE_ADDRESS_BN,
-          "বালিগঞ্জ, কলকাতা, পশ্চিমবঙ্গ"
+          "পাত্রবাজার, কৃষ্ণনগর, নদীয়া"
         ),
       },
       bio: {
@@ -304,41 +323,47 @@ export const weddingConfig: WeddingConfig = {
       firstName: { en: groomFirstEn, bn: groomFirstBn },
       fullName: { en: groomFullEn, bn: groomFullBn },
       initials: {
-        en: groomFirstEn.charAt(0).toUpperCase(),
-        bn: groomFirstBn.charAt(0),
+        en: env(
+          process.env.NEXT_PUBLIC_GROOM_INITIAL_EN,
+          extractInitial(groomFirstEn)
+        ),
+        bn: env(
+          process.env.NEXT_PUBLIC_GROOM_INITIAL_BN,
+          extractInitial(groomFirstBn)
+        ),
       },
       photoUrl: env(
         process.env.NEXT_PUBLIC_GROOM_PHOTO_URL,
-        "/illustrations/groom-portrait.jpg"
+        "/photos/groom.jpg"
       ),
       father: {
         en: env(
           process.env.NEXT_PUBLIC_GROOM_FATHER_EN,
-          "Sri Soumitra Chatterjee"
+          "Shri Bhaktidhan Rakshit"
         ),
         bn: env(
           process.env.NEXT_PUBLIC_GROOM_FATHER_BN,
-          "শ্রী সৌমিত্র চট্টোপাধ্যায়"
+          "শ্রী ভক্তিধন রক্ষিত"
         ),
       },
       mother: {
         en: env(
           process.env.NEXT_PUBLIC_GROOM_MOTHER_EN,
-          "Smt. Nandini Chatterjee"
+          "Smt. Kajal Rakshit"
         ),
         bn: env(
           process.env.NEXT_PUBLIC_GROOM_MOTHER_BN,
-          "শ্রীমতী নন্দিনী চট্টোপাধ্যায়"
+          "শ্রীমতি কাজল রক্ষিত"
         ),
       },
       address: {
         en: env(
           process.env.NEXT_PUBLIC_GROOM_ADDRESS_EN,
-          "Shyambazar, Kolkata, West Bengal"
+          "Keotara, Jhapandanga, Burdwan"
         ),
         bn: env(
           process.env.NEXT_PUBLIC_GROOM_ADDRESS_BN,
-          "শ্যামবাজার, কলকাতা, পশ্চিমবঙ্গ"
+          "কেওটাড়া, ঝাঁপানডাঙ্গা,বর্ধমান"
         ),
       },
       bio: {
@@ -354,7 +379,10 @@ export const weddingConfig: WeddingConfig = {
     },
     hashtag: weddingHashtag,
     heroIllustration: heroImage,
-    footerPhotoUrl: env(process.env.NEXT_PUBLIC_FOOTER_PHOTO_URL, heroImage),
+    footerPhotoUrl: env(
+      process.env.NEXT_PUBLIC_FOOTER_PHOTO_URL,
+      "/photos/footer-couple-v2.jpg"
+    ),
   },
 
   prologue: {
@@ -363,7 +391,7 @@ export const weddingConfig: WeddingConfig = {
     preludeLines: {
       en: env(
         process.env.NEXT_PUBLIC_PROLOGUE_EN,
-        "Where North Kolkata heritage meets South Kolkata rain—two melodies become one timeless Alpona."
+        "The Irreversible #অ&M_Anastomosis\n— Yeh toh ho na hi tha!"
       ),
       bn: env(
         process.env.NEXT_PUBLIC_PROLOGUE_BN,
@@ -385,14 +413,14 @@ export const weddingConfig: WeddingConfig = {
       en: "Shubho Bibaho · Nimontron Potro",
       bn: "শুভ বিবাহ · সাদর নিমন্ত্রণ পত্র",
     },
-    shloka: "যদেতৎ হৃদয়ং তব, তদস্তু হৃদয়ং মম।",
+    shloka: "যদিদং হৃদয়ং তব, তদস্তু হৃদয়ং মম।",
     shlokaTranslation: {
       en: "May this heart of yours be mine, and may this heart of mine be forever yours.",
       bn: "তোমার এই হৃদয় আমার হোক, আর আমার এই হৃদয় চিরকাল তোমার হোক।",
     },
     cityBadge: {
-      en: env(process.env.NEXT_PUBLIC_CITY_BADGE_EN, "Kolkata · December 2026"),
-      bn: env(process.env.NEXT_PUBLIC_CITY_BADGE_BN, "কলকাতা · অগ্রহায়ণ ১৪৩৩"),
+      en: env(process.env.NEXT_PUBLIC_CITY_BADGE_EN, "29th January 2027"),
+      bn: env(process.env.NEXT_PUBLIC_CITY_BADGE_BN, "২৯শে জানুয়ারি ২০২৭"),
     },
   },
 
@@ -416,7 +444,7 @@ export const weddingConfig: WeddingConfig = {
     dayAndMuhurat: {
       en: env(
         process.env.NEXT_PUBLIC_MUHURAT_EN,
-        "Shubho Lagna · 7:15 PM Onwards"
+        "7:15 PM Onwards"
       ),
       bn: env(
         process.env.NEXT_PUBLIC_MUHURAT_BN,
@@ -433,8 +461,8 @@ export const weddingConfig: WeddingConfig = {
     },
     bodyParagraphs: [
       {
-        en: `With the abundant grace of the Almighty and the warm blessings of our elders, we joyfully invite you to grace the sacred wedding union of ${brideFirstEn} and ${groomFirstEn}.`,
-        bn: `পরম করুণাময়ের অসীম কৃপায় এবং গুরুজনদের সস্নেহ আশীর্বাদে আমাদের প্রিয় কন্যা ${brideFirstBn} এবং শ্রীমান ${groomFirstBn}-এর শুভ বিবাহের পুণ্য লগ্নে আপনাকে ও আপনার পরিবারকে সাদর আমন্ত্রণ জানাই।`,
+        en: `With the warm abundant blessings of the Almighty and our elders, we joyfully invite you to grace the sacred wedding union of ${brideFirstEn} and ${groomFirstEn}.`,
+        bn: `পরম করুণাময়ের অসীম কৃপায় এবং গুরুজনদের সস্নেহ আশীর্বাদে আমাদের প্রিয় কন্যা ${brideFirstBn} এবং ${groomFirstBn}-এর শুভ বিবাহের পুণ্য লগ্নে আপনাকে ও আপনার পরিবারকে সাদর আমন্ত্রণ জানাই।`,
       },
       {
         en: "From the golden glow of turmeric at dawn to the fragrant dusk of Shehnai, Shankhadhwani, and Shubho Drishti beneath the courtyard chandeliers—every ritual awaits the warmth of your presence.",
@@ -446,29 +474,23 @@ export const weddingConfig: WeddingConfig = {
       bn: "আপনার শুভাশীর্বাদ ও স্নেহময় উপস্থিতিই আমাদের পরম প্রাপ্তি।",
     },
     signedBy: {
-      en: `With warmest regards, ${groomFirstEn} & ${brideFirstEn}'s Families`,
-      bn: `ইতি বিনীত, ${groomFirstBn} ও ${brideFirstBn}-এর পরিবারবর্গ`,
+      en: "With warmest regards, The Dutta Family",
+      bn: "ইতি বিনীত, দত্ত পরিবার",
     },
   },
 
   story: {
     heading: {
-      en: env(process.env.NEXT_PUBLIC_STORY_HEADING_EN, "Amader Golpo"),
+      en: env(process.env.NEXT_PUBLIC_STORY_HEADING_EN, "Sequential Serendipity"),
       bn: env(process.env.NEXT_PUBLIC_STORY_HEADING_BN, "আমাদের গল্প"),
     },
     subheading: {
-      en: env(
-        process.env.NEXT_PUBLIC_STORY_SUBHEADING_EN,
-        "Four chapters scribbled across rain-washed Kolkata avenues, terracotta tea cups, and golden winters."
-      ),
-      bn: env(
-        process.env.NEXT_PUBLIC_STORY_SUBHEADING_BN,
-        "কলকাতার বৃষ্টিভেজা গলি, ভাঁড়ের চা আর সোনালী শীতের চারটি অবিস্মরণীয় অধ্যায়।"
-      ),
+      en: process.env.NEXT_PUBLIC_STORY_SUBHEADING_EN ?? "",
+      bn: process.env.NEXT_PUBLIC_STORY_SUBHEADING_BN ?? "",
     },
     illustration: env(
       process.env.NEXT_PUBLIC_STORY_PHOTO_URL,
-      "/illustrations/story-kolkata.svg"
+      "/illustrations/story-serendipity.jpg"
     ),
     chapters: [
       {
@@ -476,35 +498,35 @@ export const weddingConfig: WeddingConfig = {
         number: "01",
         numberBn: "০১",
         date: {
-          en: env(process.env.NEXT_PUBLIC_STORY_1_DATE_EN, "July 2021 · Monsoon"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_1_DATE_BN, "শ্রাবণ ১৪২৮ · বর্ষা"),
+          en: process.env.NEXT_PUBLIC_STORY_1_DATE_EN ?? "",
+          bn: process.env.NEXT_PUBLIC_STORY_1_DATE_BN ?? "",
         },
         location: {
-          en: env(process.env.NEXT_PUBLIC_STORY_1_LOCATION_EN, "College Street, Boipara"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_1_LOCATION_BN, "কলেজ স্ট্রিট, বইপাড়া"),
+          en: env(process.env.NEXT_PUBLIC_STORY_1_LOCATION_EN, "Merryland Nursing Home, Kolkata"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_1_LOCATION_BN, "মেরিল্যান্ড নার্সিং হোম, কলকাতা"),
         },
         title: {
-          en: env(process.env.NEXT_PUBLIC_STORY_1_TITLE_EN, "Two Umbrellas & One Last Edition"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_1_TITLE_BN, "একটি ছাতা ও শেষ বইটির গল্প"),
+          en: env(process.env.NEXT_PUBLIC_STORY_1_TITLE_EN, "The Prelude"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_1_TITLE_BN, "মুখবন্ধ"),
         },
         excerpt: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_1_TEXT_EN,
-            "Both reached for the exact same weathered copy of Tagore's 'Sanchayita' while taking shelter from a fierce July cloudburst."
+            "Neither families hailed from Kolkata, yet by some beautiful twist of fate, tiny Medha & Amitava arrived into the world few months apart at the very same place in Kolkata, delivered by the very same renowned Dr. B. N. Chakraborty."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_1_TEXT_BN,
-            "শ্রাবণের মুষলধারে বৃষ্টির বিকেলে এক পুরোনো বইয়ের দোকানে দুজনের হাত একসাথেই ছুঁয়েছিল রবীন্দ্রনাথের 'সঞ্চয়িতা'।"
+            "দুই পরিবারের কেউই কলকাতার বাসিন্দা ছিলেন না—তবুও নিয়তির অপূর্ব খেলায় মাত্র কয়েক মাসের ব্যবধানে ছোট্ট মেধা ও অমিতাভ পৃথিবীতে এসেছিল কলকাতার একই নার্সিং হোমে, প্রখ্যাত ডাঃ বি. এন. চক্রবর্তীর হাত ধরে।"
           ),
         },
         poeticNote: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_1_NOTE_EN,
-            "Neither bought the book that day; they traded phone numbers over Coffee House infusion instead."
+            "A curious coincidence indeed! Or was it destiny quietly scripting the prelude to their eternal saga?"
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_1_NOTE_BN,
-            "বইটা সেদিন আর কেনা হয়নি—কফি হাউসের ধোঁয়া ওঠা কাপের পাশে শুরু হয়েছিল নতুন অধ্যায়।"
+            "নিছক কাকতালীয়! নাকি নিয়তি নীরবে লিখে রাখছিল তাদের চিরন্তন ভালোবাসার মুখবন্ধ?"
           ),
         },
       },
@@ -513,35 +535,35 @@ export const weddingConfig: WeddingConfig = {
         number: "02",
         numberBn: "০২",
         date: {
-          en: env(process.env.NEXT_PUBLIC_STORY_2_DATE_EN, "October 2022 · Sharad"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_2_DATE_BN, "আশ্বিন ১৪২৯ · শরৎ"),
+          en: env(process.env.NEXT_PUBLIC_STORY_2_DATE_EN, "October 2015"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_2_DATE_BN, "আশ্বিন ১৪২২"),
         },
         location: {
-          en: env(process.env.NEXT_PUBLIC_STORY_2_LOCATION_EN, "Shyambazar Tram Depot"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_2_LOCATION_BN, "শ্যামবাজার ট্রাম ডিপো"),
+          en: env(process.env.NEXT_PUBLIC_STORY_2_LOCATION_EN, "ESI Medical College"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_2_LOCATION_BN, "ইএসআই মেডিকেল কলেজ"),
         },
         title: {
-          en: env(process.env.NEXT_PUBLIC_STORY_2_TITLE_EN, "Shiuli Mornings & Tram Route 5"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_2_TITLE_BN, "শিউলি ভোর ও পাঁচ নম্বর ট্রাম"),
+          en: env(process.env.NEXT_PUBLIC_STORY_2_TITLE_EN, "Jab We Med"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_2_TITLE_BN, "জব উই মেড"),
         },
         excerpt: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_2_TEXT_EN,
-            "Mahalaya dawn walks scented with fallen shiuli flowers, clay cups of cardamom tea, and a slow tram rattling past green khorkhori shutters."
+            "A chance encounter in the college corridors, to a choice made within the very first month—to be each other's person. What ensued was a quintessential med school melody: lectures, exams, canteen convos, failures, ambitions & delirious dramas."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_2_TEXT_BN,
-            "মহালয়ার ভোরে শিউলি কুড়োনো, এলাচ দেওয়া ভাঁড়ের চা আর খড়খড়ি জানালার পাশ দিয়ে ধীর লয়ে চলা ট্রাম।"
+            "কলেজের করিডোরে এক হঠাৎ দেখা থেকে প্রথম মাসেই একে অপরের প্রিয় মানুষ হয়ে ওঠার সিদ্ধান্ত। তারপর শুরু হলো মেডিকেল কলেজের সেই চিরচেনা সুর—লেকচার, পরীক্ষা, ক্যান্টিনের আড্ডা, ব্যর্থতা, স্বপ্ন আর উন্মাদ নাটকীয়তা।"
           ),
         },
         poeticNote: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_2_NOTE_EN,
-            "That autumn, North and South Kolkata officially stopped arguing over which side had better phuchka."
+            "Yet through the whirlwind of MBBS days, they literally grew up hand in hand with much more than a degree."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_2_NOTE_BN,
-            "সেই শরতেই উত্তর আর দক্ষিণ কলকাতার চিরন্তন তর্কের অবসান ঘটেছিল হাসিমুখে।"
+            "তবুও এমবিবিএসের সেই ঝোড়ো দিনগুলোতে হাতে হাত রেখে তারা বেড়ে উঠেছে—শুধু একটি ডিগ্রির চেয়েও অনেক বেশি কিছু নিয়ে।"
           ),
         },
       },
@@ -550,35 +572,35 @@ export const weddingConfig: WeddingConfig = {
         number: "03",
         numberBn: "০৩",
         date: {
-          en: env(process.env.NEXT_PUBLIC_STORY_3_DATE_EN, "December 2024 · Hemanta"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_3_DATE_BN, "পৌষ ১৪৩১ · শীত"),
+          en: process.env.NEXT_PUBLIC_STORY_3_DATE_EN ?? "",
+          bn: process.env.NEXT_PUBLIC_STORY_3_DATE_BN ?? "",
         },
         location: {
-          en: env(process.env.NEXT_PUBLIC_STORY_3_LOCATION_EN, "Prinsep Ghat, Hooghly Bank"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_3_LOCATION_BN, "প্রিন্সেপ ঘাট, গঙ্গাতীর"),
+          en: process.env.NEXT_PUBLIC_STORY_3_LOCATION_EN ?? "",
+          bn: process.env.NEXT_PUBLIC_STORY_3_LOCATION_BN ?? "",
         },
         title: {
-          en: env(process.env.NEXT_PUBLIC_STORY_3_TITLE_EN, "A Wooden Boat & A Quiet Promise"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_3_TITLE_BN, "গঙ্গাবক্ষে এক নীরব প্রতিশ্রুতি"),
+          en: env(process.env.NEXT_PUBLIC_STORY_3_TITLE_EN, "Miles & Milestones"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_3_TITLE_BN, "পথচলা"),
         },
         excerpt: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_3_TEXT_EN,
-            "As twilight painted Vidyasagar Setu in molten copper, a small brass box emerged from a shawl pocket—holding a cherished heirloom ring."
+            "Through endless uncertain months of PG entrance preparation to demanding days of residency, theirs is a journey of going & growing through it all. Being 1500 kms apart for 3 years has only brought them closer. Through every setback & triumph they discovered that with the right person, one need not choose between ambition & affection or career & companionship."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_3_TEXT_BN,
-            "গোধূলির আলোয় বিদ্যাসাগর সেতু যখন সোনালী রঙে রাঙা, ঠিক তখনই নৌকোর পাটাতনে বসে পরিয়ে দেওয়া হলো আশীর্বাদী আংটি।"
+            "পিজি এন্ট্রান্স প্রস্তুতির অনিশ্চিত মাসগুলো থেকে রেসিডেন্সির ব্যস্ত দিন—সবকিছুর মধ্য দিয়ে এগিয়ে চলা ও একসাথে বেড়ে ওঠার এক পথচলা। তিন বছর ১৫০০ কিমি দূরে থেকেও দূরত্ব তাদের আরও কাছেই এনেছে। প্রতিটি ব্যর্থতা আর জয়ের মাঝে তারা বুঝেছে, সঠিক মানুষ পাশে থাকলে স্বপ্ন আর ভালোবাসা কিংবা ক্যারিয়ার আর সঙ্গীত্বের মধ্যে কোনো একটিকে বেছে নিতে হয় না।"
           ),
         },
         poeticNote: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_3_NOTE_EN,
-            "The boatman smiled and sang a Bhatiyali folk verse to seal the moment."
+            "Here's to building a future, and building it together; one milestone at a time."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_3_NOTE_BN,
-            "মাঝি হেসে ভাটিয়ালি গান ধরেছিলেন সেই পবিত্র সন্ধ্যার সাক্ষী হয়ে।"
+            "এবার একসাথে একটি ভবিষ্যৎ গড়ে তোলার পালা—একটি একটি মাইলফলক পেরিয়ে।"
           ),
         },
       },
@@ -587,41 +609,35 @@ export const weddingConfig: WeddingConfig = {
         number: "04",
         numberBn: "০৪",
         date: {
-          en: env(process.env.NEXT_PUBLIC_STORY_4_DATE_EN, "December 2026 · Agrahayan"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_4_DATE_BN, "অগ্রহায়ণ ১৪৩৩ · বিবাহ"),
+          en: process.env.NEXT_PUBLIC_STORY_4_DATE_EN ?? "",
+          bn: process.env.NEXT_PUBLIC_STORY_4_DATE_BN ?? "",
         },
         location: {
-          en: env(
-            process.env.NEXT_PUBLIC_STORY_4_LOCATION_EN,
-            venueNameEn.split("(")[0].trim()
-          ),
-          bn: env(
-            process.env.NEXT_PUBLIC_STORY_4_LOCATION_BN,
-            venueNameBn.split("(")[0].trim()
-          ),
+          en: process.env.NEXT_PUBLIC_STORY_4_LOCATION_EN ?? "",
+          bn: process.env.NEXT_PUBLIC_STORY_4_LOCATION_BN ?? "",
         },
         title: {
-          en: env(process.env.NEXT_PUBLIC_STORY_4_TITLE_EN, "Seven Circles & Eternal Alpona"),
-          bn: env(process.env.NEXT_PUBLIC_STORY_4_TITLE_BN, "সাত পাক ও চিরন্তন আলপনা"),
+          en: env(process.env.NEXT_PUBLIC_STORY_4_TITLE_EN, "Maach, Mishti & Matrimony"),
+          bn: env(process.env.NEXT_PUBLIC_STORY_4_TITLE_BN, "মাছ, মিষ্টি ও ম্যাট্রিমোনি"),
         },
         excerpt: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_4_TEXT_EN,
-            "Now both families gather beneath marigold arches and glowing chandeliers to celebrate Shubho Drishti, Mala Badal, and a lifetime together."
+            "When a Bardhaman Ghoti decides to adjoin with a Krishnagar Bangal; besides romance, some very serious culinary negotiations are to be met to maintain the Maach-Mishti diplomacy. In the fight between Alu Posto-Chingri Malaikari-Sitabhog-Mihidana vs Kochur Loti-Ilish Paturi-Sorpuria-Sorbhaja, peace is never an option but fish is!"
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_4_TEXT_BN,
-            "এবার দুই পরিবারের মিলনমেলায় গাঁদা ফুলের তোরণ আর ঝাড়বাতির আলোয় শুভদৃষ্টি, মালাবদল ও চিরকালীন পথচলার শুরু।"
+            "বর্ধমানের ঘটি আর কৃষ্ণনগরের বাঙাল যখন একসূত্রে বাঁধা পড়তে চলেছে, তখন প্রেমের পাশাপাশি মাছ-মিষ্টির কূটনীতি বজায় রাখতে কিছু গুরুতর ভোজ-বৈঠক আবশ্যক! আলু পোস্তর পক্ষ না কচুর লতির দল, চিংড়ির মালাইকারি না ইলিশের পাতুরি—এই লড়াইয়ে মীমাংসা কঠিন, মিষ্টিমুখে মিল হোক, কিন্তু মাছের প্রশ্নে বাঙালি চিরকাল আপসহীন!"
           ),
         },
         poeticNote: {
           en: env(
             process.env.NEXT_PUBLIC_STORY_4_NOTE_EN,
-            "And the most cherished part of this chapter is having you right there with us."
+            "So, the final verdict stands as “Let the Mutton raise the heat, as long as the Doi is sweet.”"
           ),
           bn: env(
             process.env.NEXT_PUBLIC_STORY_4_NOTE_BN,
-            "আর এই অধ্যায়ের সবচেয়ে সুন্দর অংশ—আমাদের পাশে আপনার ভালোবাসা ও আশীর্বাদ।"
+            "অতএব, চূড়ান্ত রায় হলো—“মাটন যতই ঝাল হোক, দইটা মিষ্টি হলেই চলবে।”"
           ),
         },
       },
@@ -633,39 +649,39 @@ export const weddingConfig: WeddingConfig = {
       id: "ashirbad",
       chapterNo: "I",
       name: {
-        en: env(process.env.NEXT_PUBLIC_EVENT1_NAME_EN, "Ashirbad & Aiburobhat"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT1_NAME_BN, "আশীর্বাদ ও আইবুড়োভাত"),
+        en: env(process.env.NEXT_PUBLIC_EVENT1_NAME_EN, "Aiburobhat"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT1_NAME_BN, "আইবুড়োভাত"),
       },
       subtitle: {
-        en: "The Sacred Blessing of Paddy & Durba Grass",
-        bn: "ধান-দূর্বা ও স্নেহের আশীর্বাদ",
+        en: "The Celebratory Final Feast Before the Wedding",
+        bn: "বিবাহের আগে ঐতিহ্যবাহী আইবুড়োভাতের মহাভোজ",
       },
       date: {
-        en: env(process.env.NEXT_PUBLIC_EVENT1_DATE_EN, "Thursday, 10 December 2026"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT1_DATE_BN, "বৃহস্পতিবার, ১০ ডিসেম্বর ২০২৬"),
+        en: env(process.env.NEXT_PUBLIC_EVENT1_DATE_EN, "Thursday, 28th January, 2027"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT1_DATE_BN, "বৃহস্পতিবার, ২৮শে জানুয়ারি, ২০২৭"),
       },
-      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT1_PANJIKA, "২৪শে অগ্রহায়ণ ১৪৩৩"),
+      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT1_PANJIKA, "১৩ই মাঘ, ১৪৩৩"),
       time: {
-        en: env(process.env.NEXT_PUBLIC_EVENT1_TIME_EN, "11:30 AM — 3:00 PM"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT1_TIME_BN, "সকাল ১১:৩০ — দুপুর ৩:০০"),
+        en: env(process.env.NEXT_PUBLIC_EVENT1_TIME_EN, "1:00 PM"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT1_TIME_BN, "দুপুর ১:০০"),
       },
-      startIso: env(process.env.NEXT_PUBLIC_EVENT1_START_ISO, "2026-12-10T11:30:00+05:30"),
-      endIso: env(process.env.NEXT_PUBLIC_EVENT1_END_ISO, "2026-12-10T15:00:00+05:30"),
+      startIso: env(process.env.NEXT_PUBLIC_EVENT1_START_ISO, "2027-01-28T13:00:00+05:30"),
+      endIso: env(process.env.NEXT_PUBLIC_EVENT1_END_ISO, "2027-01-28T15:00:00+05:30"),
       venueName: {
-        en: env(process.env.NEXT_PUBLIC_EVENT1_VENUE_EN, "Bride's Family Residence, Ballygunge"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT1_VENUE_BN, "কনের বাসভবন, বালিগঞ্জ প্লেস"),
+        en: env(process.env.NEXT_PUBLIC_EVENT1_VENUE_EN, "201, Abakash"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT1_VENUE_BN, "২০১, অবকাশ"),
       },
       venueAddress: env(
         process.env.NEXT_PUBLIC_EVENT1_ADDRESS,
-        "18B Ballygunge Place, Kolkata 700019"
+        "Patrabazar, Krishnagar, Nadia"
       ),
       mapsUrl: env(
         process.env.NEXT_PUBLIC_EVENT1_MAPS_URL,
-        "https://maps.google.com/?q=Ballygunge+Place+Kolkata"
+        "https://maps.app.goo.gl/u73sQ5yEa8BCrq54A"
       ),
       illustration: env(
         process.env.NEXT_PUBLIC_EVENT1_PHOTO_URL,
-        "/illustrations/ritual-ashirbad.svg"
+        "/illustrations/ritual-aiburobhat.jpg"
       ),
       ritualGuide: {
         en: "Elders bless the bride and groom with golden husked paddy (dhan) and fresh trefoil grass (durba) symbolizing abundance and longevity, followed by Aiburobhat—the bride and groom's celebratory final bachelor feast served on gleaming kansa platters.",
@@ -697,22 +713,25 @@ export const weddingConfig: WeddingConfig = {
         en: env(process.env.NEXT_PUBLIC_EVENT2_DATE_EN, weddingDisplayEn),
         bn: env(process.env.NEXT_PUBLIC_EVENT2_DATE_BN, weddingDisplayBn),
       },
-      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT2_PANJIKA, "২৬শে অগ্রহায়ণ ১৪৩৩ (প্রভাত)"),
+      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT2_PANJIKA, "১৪ই মাঘ, ১৪৩৩ (প্রভাত)"),
       time: {
         en: env(process.env.NEXT_PUBLIC_EVENT2_TIME_EN, "9:00 AM — 12:30 PM"),
         bn: env(process.env.NEXT_PUBLIC_EVENT2_TIME_BN, "সকাল ৯:০০ — দুপুর ১২:৩০"),
       },
-      startIso: env(process.env.NEXT_PUBLIC_EVENT2_START_ISO, "2026-12-12T09:00:00+05:30"),
-      endIso: env(process.env.NEXT_PUBLIC_EVENT2_END_ISO, "2026-12-12T12:30:00+05:30"),
+      startIso: env(process.env.NEXT_PUBLIC_EVENT2_START_ISO, "2027-01-29T09:00:00+05:30"),
+      endIso: env(process.env.NEXT_PUBLIC_EVENT2_END_ISO, "2027-01-29T12:30:00+05:30"),
       venueName: {
-        en: env(process.env.NEXT_PUBLIC_EVENT2_VENUE_EN, venueNameEn),
-        bn: env(process.env.NEXT_PUBLIC_EVENT2_VENUE_BN, venueNameBn),
+        en: env(process.env.NEXT_PUBLIC_EVENT2_VENUE_EN, "201, Abakash"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT2_VENUE_BN, "২০১, অবকাশ"),
       },
       venueAddress: env(
         process.env.NEXT_PUBLIC_EVENT2_ADDRESS,
-        `${venueAddress1}, ${venueAddress2}`
+        "Patrabazar, Krishnagar, Nadia"
       ),
-      mapsUrl: env(process.env.NEXT_PUBLIC_EVENT2_MAPS_URL, googleMapsUrl),
+      mapsUrl: env(
+        process.env.NEXT_PUBLIC_EVENT2_MAPS_URL,
+        "https://maps.app.goo.gl/u73sQ5yEa8BCrq54A"
+      ),
       illustration: env(
         process.env.NEXT_PUBLIC_EVENT2_PHOTO_URL,
         "/illustrations/ceremony-gaye-holud.jpg"
@@ -747,13 +766,13 @@ export const weddingConfig: WeddingConfig = {
         en: env(process.env.NEXT_PUBLIC_EVENT3_DATE_EN, weddingDisplayEn),
         bn: env(process.env.NEXT_PUBLIC_EVENT3_DATE_BN, weddingDisplayBn),
       },
-      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT3_PANJIKA, "২৬শে অগ্রহায়ণ ১৪৩৩ (সন্ধ্যা)"),
+      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT3_PANJIKA, "১৪ই মাঘ, ১৪৩৩ (সন্ধ্যা)"),
       time: {
         en: env(process.env.NEXT_PUBLIC_EVENT3_TIME_EN, "7:15 PM — Midnight"),
         bn: env(process.env.NEXT_PUBLIC_EVENT3_TIME_BN, "সন্ধ্যা ৭:১৫ — রাত্রি পর্যন্ত"),
       },
       startIso: env(process.env.NEXT_PUBLIC_EVENT3_START_ISO, weddingTargetIso),
-      endIso: env(process.env.NEXT_PUBLIC_EVENT3_END_ISO, "2026-12-12T23:59:00+05:30"),
+      endIso: env(process.env.NEXT_PUBLIC_EVENT3_END_ISO, "2027-01-29T23:59:00+05:30"),
       venueName: {
         en: env(process.env.NEXT_PUBLIC_EVENT3_VENUE_EN, venueNameEn),
         bn: env(process.env.NEXT_PUBLIC_EVENT3_VENUE_BN, venueNameBn),
@@ -765,7 +784,7 @@ export const weddingConfig: WeddingConfig = {
       mapsUrl: env(process.env.NEXT_PUBLIC_EVENT3_MAPS_URL, googleMapsUrl),
       illustration: env(
         process.env.NEXT_PUBLIC_EVENT3_PHOTO_URL,
-        "/illustrations/ceremony-biye.jpg"
+        "/illustrations/ritual-shubho-bibaho.jpg"
       ),
       ritualGuide: {
         en: "Carried on a painted wooden pidi by her brothers, the bride circles the groom seven times (Saat Paak) hiding her eyes behind twin emerald betel leaves—until she lowers them for Shubho Drishti, their first auspicious gaze amidst Shehnai and rose petals.",
@@ -786,39 +805,39 @@ export const weddingConfig: WeddingConfig = {
       id: "bou-bhaat",
       chapterNo: "IV",
       name: {
-        en: env(process.env.NEXT_PUBLIC_EVENT4_NAME_EN, "Bou Bhaat & Grand Reception"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT4_NAME_BN, "বৌভাত ও প্রীতিভোজ"),
+        en: env(process.env.NEXT_PUBLIC_EVENT4_NAME_EN, "Bou Bhaat"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT4_NAME_BN, "বৌভাত"),
       },
       subtitle: {
-        en: "Bhaat-Kapor Welcome & Candlelit Heritage Feast",
+        en: "Bhaat-Kapor Welcome & Heritage Feast",
         bn: "ভাত-কাপড় অনুষ্ঠান ও সান্ধ্য প্রীতিভোজ",
       },
       date: {
-        en: env(process.env.NEXT_PUBLIC_EVENT4_DATE_EN, "Monday, 14 December 2026"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT4_DATE_BN, "সোমবার, ১৪ ডিসেম্বর ২০২৬"),
+        en: env(process.env.NEXT_PUBLIC_EVENT4_DATE_EN, "Sunday, 31st January, 2027"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT4_DATE_BN, "রবিবার, ৩১শে জানুয়ারি, ২০২৭"),
       },
-      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT4_PANJIKA, "২৮শে অগ্রহায়ণ ১৪৩৩"),
+      bengaliDate: env(process.env.NEXT_PUBLIC_EVENT4_PANJIKA, "১৬ই মাঘ, ১৪৩৩ (সন্ধ্যা)"),
       time: {
         en: env(process.env.NEXT_PUBLIC_EVENT4_TIME_EN, "7:00 PM — 11:00 PM"),
         bn: env(process.env.NEXT_PUBLIC_EVENT4_TIME_BN, "সন্ধ্যা ৭:০০ — রাত্রি ১১:০০"),
       },
-      startIso: env(process.env.NEXT_PUBLIC_EVENT4_START_ISO, "2026-12-14T19:00:00+05:30"),
-      endIso: env(process.env.NEXT_PUBLIC_EVENT4_END_ISO, "2026-12-14T23:00:00+05:30"),
+      startIso: env(process.env.NEXT_PUBLIC_EVENT4_START_ISO, "2027-01-31T19:00:00+05:30"),
+      endIso: env(process.env.NEXT_PUBLIC_EVENT4_END_ISO, "2027-01-31T23:00:00+05:30"),
       venueName: {
-        en: env(process.env.NEXT_PUBLIC_EVENT4_VENUE_EN, "The Heritage Lawns, Belgian Villa"),
-        bn: env(process.env.NEXT_PUBLIC_EVENT4_VENUE_BN, "দ্য হেরিটেজ লনস, বেলজিয়ান ভিলা"),
+        en: env(process.env.NEXT_PUBLIC_EVENT4_VENUE_EN, "Keotara, Jhapandanga"),
+        bn: env(process.env.NEXT_PUBLIC_EVENT4_VENUE_BN, "কেওটাড়া, ঝাঁপানডাঙ্গা"),
       },
       venueAddress: env(
         process.env.NEXT_PUBLIC_EVENT4_ADDRESS,
-        "14 Belgachia Road, North Kolkata 700037"
+        "Burdwan, West Bengal"
       ),
       mapsUrl: env(
         process.env.NEXT_PUBLIC_EVENT4_MAPS_URL,
-        "https://maps.google.com/?q=Belgachia+Rajbari+Kolkata"
+        "https://www.google.com/maps/search/?api=1&query=Keotara+Jhapandanga+Burdwan"
       ),
       illustration: env(
         process.env.NEXT_PUBLIC_EVENT4_PHOTO_URL,
-        "/illustrations/ceremony-boubhaat.svg"
+        "/illustrations/ritual-bou-bhaat.jpg"
       ),
       ritualGuide: {
         en: "Hosted by the groom's family to welcome the new bride into her home. Following the tender afternoon Bhaat-Kapor vow, guests gather under heritage chandeliers for live Rabindra Sangeet and an extravagant multi-course Bengali royal feast.",
@@ -839,7 +858,7 @@ export const weddingConfig: WeddingConfig = {
 
   gallery: {
     heading: {
-      en: env(process.env.NEXT_PUBLIC_GALLERY_HEADING_EN, "Smritir Pata"),
+      en: env(process.env.NEXT_PUBLIC_GALLERY_HEADING_EN, "Memoirs"),
       bn: env(process.env.NEXT_PUBLIC_GALLERY_HEADING_BN, "স্মৃতির পাতা"),
     },
     subheading: {
@@ -855,94 +874,154 @@ export const weddingConfig: WeddingConfig = {
     items: [
       {
         id: "gal-1",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_1_URL, heroImage),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_1_URL,
+          "/photos/smriti-1-college-corridor-v2.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_1_CAPTION_EN, "Shubho Drishti — Behind Emerald Paan Leaves"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_1_CAPTION_BN, "শুভদৃষ্টি — পান পাতার আড়ালে প্রথম দেখা"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_1_CAPTION_EN,
+            "Cupid in the ESI corridors"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_1_CAPTION_BN,
+            "ইএসআই-এর করিডোরে প্রেমের ছোঁয়া"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_1_MOMENT_EN, "Plate I · The Gaze"),
-          bn: "চিত্র ১ · প্রথম দৃষ্টি",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_1_MOMENT_EN, "Plate I · Where It Began"),
+          bn: "চিত্র ১ · শুরুর দিন",
         },
         aspect: "portrait",
-        year: env(process.env.NEXT_PUBLIC_GALLERY_1_YEAR, "2026"),
+        year: env(process.env.NEXT_PUBLIC_GALLERY_1_YEAR, "2015"),
+        objectPosition: "50% 38%",
       },
       {
         id: "gal-2",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_2_URL, "/illustrations/story-kolkata.svg"),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_2_URL,
+          "/photos/smriti-2-doctors-together.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_2_CAPTION_EN, "Monsoon Tram Rides & Bharer Cha by the Hooghly"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_2_CAPTION_BN, "গঙ্গাতীরে বর্ষার ট্রাম ও ভাঁড়ের চা"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_2_CAPTION_EN,
+            "One Degree Hotter"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_2_CAPTION_BN,
+            "এক ডিগ্রি উষ্ণতর"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_2_MOMENT_EN, "Plate II · Kolkata"),
-          bn: "চিত্র ২ · কলকাতা",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_2_MOMENT_EN, "Plate II · Convocation"),
+          bn: "চিত্র ২ · সমাবর্তন",
         },
-        aspect: "landscape",
-        year: env(process.env.NEXT_PUBLIC_GALLERY_2_YEAR, "2022"),
+        aspect: "square",
+        year: env(process.env.NEXT_PUBLIC_GALLERY_2_YEAR, "2021"),
+        objectPosition: "50% 18%",
       },
       {
         id: "gal-3",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_3_URL, "/illustrations/ritual-ashirbad.svg"),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_3_URL,
+          "/photos/smriti-3-ladakh-v2.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_3_CAPTION_EN, "Dhan, Durba & The Crimson Gachkouto"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_3_CAPTION_BN, "ধান, দূর্বা ও সিঁদুরের গাছকৌটো"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_3_CAPTION_EN,
+            "Through all the highs, and definitely the lows"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_3_CAPTION_BN,
+            "সব উঁচু-নিচু পথ পেরিয়ে একসাথে"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_3_MOMENT_EN, "Plate III · Ashirbad"),
-          bn: "চিত্র ৩ · আশীর্বাদ",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_3_MOMENT_EN, "Plate III · La La Ladakh"),
+          bn: "চিত্র ৩ · লা লা লাদাখ",
         },
         aspect: "landscape",
-        year: env(process.env.NEXT_PUBLIC_GALLERY_3_YEAR, "2026"),
+        year: env(process.env.NEXT_PUBLIC_GALLERY_3_YEAR, "2022"),
+        objectPosition: "50% 42%",
       },
       {
         id: "gal-4",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_4_URL, "/illustrations/ceremony-gaye-holud.jpg"),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_4_URL,
+          "/photos/smriti-3-couple-aig.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_4_CAPTION_EN, "Boron Dala, Shankha-Pola & Morning Marigolds"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_4_CAPTION_BN, "বরণ ডালা, শাঁখা-পলা ও ভোরের গাঁদা"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_4_CAPTION_EN,
+            "Dr. Medha is going nuclear – one nucleus at a time at AIG Hyderabad!"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_4_CAPTION_BN,
+            "এআইজি হায়দ্রাবাদে নিউক্লিয়ার মেডিসিন রেসিডেন্সি — ডাঃ মেধার নতুন অধ্যায়!"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_4_MOMENT_EN, "Plate IV · Holud"),
-          bn: "চিত্র ৪ · গায়ে হলুদ",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_4_MOMENT_EN, "Plate IV · AIG Hospitals"),
+          bn: "চিত্র ৪ · এআইজি হাসপাতাল",
         },
-        aspect: "landscape",
-        year: env(process.env.NEXT_PUBLIC_GALLERY_4_YEAR, "2026"),
+        aspect: "portrait",
+        year: env(process.env.NEXT_PUBLIC_GALLERY_4_YEAR, "2023"),
+        objectFit: "contain",
       },
       {
         id: "gal-5",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_5_URL, "/illustrations/ceremony-biye.jpg"),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_5_URL,
+          "/photos/smriti-4-couple-bsmc.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_5_CAPTION_EN, "The Crimson Palki, Topor & Shehnai Night"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_5_CAPTION_BN, "পালকি, টোপর ও সানাইয়ের রাত"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_5_CAPTION_EN,
+            "Day one of being the knotty surgeon"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_5_CAPTION_BN,
+            "সার্জারি রেসিডেন্সির প্রথম দিন — বাঁকুড়া মেডিকেল কলেজ"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_5_MOMENT_EN, "Plate V · Bibaho"),
-          bn: "চিত্র ৫ · বিবাহ বাসর",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_5_MOMENT_EN, "Plate V · B. S. Medical College"),
+          bn: "চিত্র ৫ · বাঁকুড়া মেডিকেল কলেজ",
         },
-        aspect: "landscape",
-        year: env(process.env.NEXT_PUBLIC_GALLERY_5_YEAR, "2026"),
+        aspect: "portrait",
+        year: env(process.env.NEXT_PUBLIC_GALLERY_5_YEAR, "2025"),
+        objectFit: "contain",
       },
       {
         id: "gal-6",
-        src: env(process.env.NEXT_PUBLIC_GALLERY_6_URL, "/illustrations/ceremony-boubhaat.svg"),
+        src: env(
+          process.env.NEXT_PUBLIC_GALLERY_6_URL,
+          "/photos/smriti-6-highway-proposal-v3.jpg"
+        ),
         caption: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_6_CAPTION_EN, "Chandeliers, Kansa Platters & Rajbari Twilight"),
-          bn: env(process.env.NEXT_PUBLIC_GALLERY_6_CAPTION_BN, "ঝাড়বাতি, কাঁসার থালা ও রাজবাড়ির সন্ধ্যা"),
+          en: env(
+            process.env.NEXT_PUBLIC_GALLERY_6_CAPTION_EN,
+            "SHE asked! And informed consent has been provided & documented"
+          ),
+          bn: env(
+            process.env.NEXT_PUBLIC_GALLERY_6_CAPTION_BN,
+            "ও জিজ্ঞেস করল! আর সম্মতিপত্র সই হয়ে নথিভুক্তও হয়ে গেছে"
+          ),
         },
         moment: {
-          en: env(process.env.NEXT_PUBLIC_GALLERY_6_MOMENT_EN, "Plate VI · Bou Bhaat"),
-          bn: "চিত্র ৬ · বৌভাত",
+          en: env(process.env.NEXT_PUBLIC_GALLERY_6_MOMENT_EN, "Plate VI · Forever"),
+          bn: "চিত্র ৬ · চিরন্তন",
         },
-        aspect: "landscape",
+        aspect: "portrait",
         year: env(process.env.NEXT_PUBLIC_GALLERY_6_YEAR, "2026"),
+        objectPosition: "50% 34%",
       },
     ],
   },
 
   venue: {
     heading: {
-      en: env(process.env.NEXT_PUBLIC_VENUE_HEADING_EN, "Bibaho Bhaban & Kolkata Guide"),
+      en: env(process.env.NEXT_PUBLIC_VENUE_HEADING_EN, "Bibaho Basor & Krishnagar Guide"),
       bn: env(process.env.NEXT_PUBLIC_VENUE_HEADING_BN, "বিবাহ বাসর ও পথনির্দেশিকা"),
     },
     name: {
@@ -954,17 +1033,17 @@ export const weddingConfig: WeddingConfig = {
     landmark: {
       en: env(
         process.env.NEXT_PUBLIC_VENUE_LANDMARK_EN,
-        "3 minutes from Sovabazar Sutanuti Metro Station (Blue Line)"
+        "Near Krishnagar City Junction Railway Station, Nadia"
       ),
       bn: env(
         process.env.NEXT_PUBLIC_VENUE_LANDMARK_BN,
-        "শোভাবাজার সুতানুটি মেট্রো স্টেশন থেকে মাত্র ৩ মিনিটের পথ"
+        "কৃষ্ণনগর সিটি জংশন রেলওয়ে স্টেশনের নিকটে, নদীয়া"
       ),
     },
     googleMapsUrl,
     googleMapsEmbedUrl,
     phoneDisplay: hostPhone,
-    phoneHref: `tel:${hostPhone.replace(/\s+/g, "")}`,
+    phoneHref: `tel:${hostPhone.replace(/[^\d+]/g, "")}`,
     whatsappNumber: whatsappDigits,
     hospitalityTips: [
       {
@@ -975,43 +1054,43 @@ export const weddingConfig: WeddingConfig = {
         detail: {
           en: env(
             process.env.NEXT_PUBLIC_TIP_1_DETAIL_EN,
-            "35 mins via VIP Road & Ultadanga Flyover. Pre-booked wedding shuttles run every 45 mins on the wedding day."
+            "Approx. 2.5–3 hrs by road via NH 12 (Krishnagar–Kolkata Highway)."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_TIP_1_DETAIL_BN,
-            "ভিআইপি রোড ও উল্টোডাঙা ফ্লাইওভার হয়ে ৩৫ মিনিট। বিবাহের দিন বিশেষ গাড়ির ব্যবস্থা থাকছে।"
+            "এনএইচ ১২ (কৃষ্ণনগর–কলকাতা হাইওয়ে) হয়ে গাড়িতে প্রায় ২.৫–৩ ঘণ্টা।"
           ),
         },
       },
       {
         title: {
-          en: env(process.env.NEXT_PUBLIC_TIP_2_TITLE_EN, "From Howrah Junction"),
-          bn: env(process.env.NEXT_PUBLIC_TIP_2_TITLE_BN, "হাওড়া স্টেশন থেকে"),
+          en: env(process.env.NEXT_PUBLIC_TIP_2_TITLE_EN, "From Krishnagar City Junction"),
+          bn: env(process.env.NEXT_PUBLIC_TIP_2_TITLE_BN, "কৃষ্ণনগর সিটি জংশন থেকে"),
         },
         detail: {
           en: env(
             process.env.NEXT_PUBLIC_TIP_2_DETAIL_EN,
-            "20 mins across Howrah Bridge along Strand Road, or take the ferry to Shovabazar Ghat."
+            "Easy local auto or e-rickshaw ride straight to Mother's Hut Banquet from the station."
           ),
           bn: env(
             process.env.NEXT_PUBLIC_TIP_2_DETAIL_BN,
-            "হাওড়া ব্রিজ ও স্ট্র্যান্ড রোড হয়ে ২০ মিনিট, অথবা গঙ্গাবক্ষে শোভাবাজার ঘাট ফেরি।"
+            "স্টেশনের বাইরে থেকে টোটো বা অটো করে খুব সহজেই মাদার'স হাট ব্যাঙ্কোয়েটে পৌঁছানো যায়।"
           ),
         },
       },
       {
         title: {
-          en: env(process.env.NEXT_PUBLIC_TIP_3_TITLE_EN, "Valet & Heritage Dress Tip"),
-          bn: env(process.env.NEXT_PUBLIC_TIP_3_TITLE_BN, "পার্কিং ও শীতের পরামর্শ"),
+          en: env(process.env.NEXT_PUBLIC_TIP_3_TITLE_EN, "Winter Evening Tip"),
+          bn: env(process.env.NEXT_PUBLIC_TIP_3_TITLE_BN, "শীতের সন্ধ্যার পরামর্শ"),
         },
         detail: {
           en: env(
             process.env.NEXT_PUBLIC_TIP_3_DETAIL_EN,
-            "Complimentary valet parking at Gate 2. Mid-December Kolkata evenings are crisp (15°C)—carry a silk shawl!"
+            "Late January evenings in Krishnagar are cool and pleasant—please carry a light shawl or jacket!"
           ),
           bn: env(
             process.env.NEXT_PUBLIC_TIP_3_DETAIL_BN,
-            "২ নম্বর গেটে বিনামূল্যে ভ্যালেট পার্কিং। ডিসেম্বরের মিষ্টি শীতে সঙ্গে একটি শাল রাখবেন।"
+            "জানুয়ারির শেষের মিষ্টি শীতে সঙ্গে একটি হালকা শাল বা জ্যাকেট রাখবেন।"
           ),
         },
       },
@@ -1046,31 +1125,7 @@ export const weddingConfig: WeddingConfig = {
       bn: env(process.env.NEXT_PUBLIC_RSVP_DEADLINE_BN, "অনুগ্রহ করে জানান"),
     },
     webhookUrl: env(process.env.NEXT_PUBLIC_RSVP_WEBHOOK_URL, ""),
-    initialBlessings: [
-      {
-        id: "b-1",
-        author: "Dr. Pradip & Malabika Roy",
-        relation: "Family Elders · Salt Lake",
-        message: `May Goddess Durga bless ${brideFirstEn} and ${groomFirstEn} with lifelong harmony, laughter, and endless warmth in their new home.`,
-        timestamp: "2 days ago",
-      },
-      {
-        id: "b-2",
-        author: "Sohini & Debanjan",
-        relation: "College Street Friends",
-        message:
-          "From sharing one umbrella at Boipara to Saat Paak beneath the courtyard chandeliers—counting down every hour to dance at the Bor Jatri!",
-        timestamp: "5 days ago",
-      },
-      {
-        id: "b-3",
-        author: "Mashi & Mesho (London)",
-        relation: "Bride's Aunt & Uncle",
-        message:
-          "Flights are booked! Cannot wait for Gaye Holud morning, fresh mishti doi, and seeing our bride behind the emerald paan leaves.",
-        timestamp: "1 week ago",
-      },
-    ],
+    initialBlessings: [],
   },
 
   epilogue: {
@@ -1081,11 +1136,11 @@ export const weddingConfig: WeddingConfig = {
     quote: {
       en: env(
         process.env.NEXT_PUBLIC_FOOTER_QUOTE_EN,
-        "In the union of two hearts and two families—may a timeless new story of love begin."
+        "In the union of two hearts and two families—may this timeless story of love continue."
       ),
       bn: env(
         process.env.NEXT_PUBLIC_FOOTER_QUOTE_BN,
-        "দুটি মনের এক বন্ধনে, দুটি পরিবারের এক মিলনে—শুরু হোক ভালোবাসার এক নতুন গল্প।"
+        "সবারে করি আহ্বান\nএস উৎসুক চিত্তে, এস আনন্দিত প্রাণ।।\nহৃদয় দেহ পাতি, হেথাকার দিবা রাতি\nকরুক নবজীবন দান।।"
       ),
     },
     awaitingLabel: {
@@ -1095,13 +1150,13 @@ export const weddingConfig: WeddingConfig = {
     familySignature: {
       en: env(
         process.env.NEXT_PUBLIC_FOOTER_FAMILY_EN,
-        `${groomFirstEn} & ${brideFirstEn}'s Families`
+        "The Dutta Family"
       ),
       bn: env(
         process.env.NEXT_PUBLIC_FOOTER_FAMILY_BN,
-        `${groomFirstBn} ও ${brideFirstBn}-এর পরিবার`
+        "দত্ত পরিবার"
       ),
     },
-    creditLine: `${groomFirstEn} & ${brideFirstEn} · Shubho Bibaho`,
+    creditLine: `${brideFirstEn} & ${groomFirstEn} · Shubho Bibaho`,
   },
 };
