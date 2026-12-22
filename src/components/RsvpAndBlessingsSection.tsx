@@ -133,7 +133,11 @@ export function RsvpAndBlessingsSection() {
     .map((c) => c.name.en)
     .join(", ");
 
-  const whatsappRsvpLink = `https://wa.me/${config.venue.whatsappNumber}?text=${encodeURIComponent(
+  const rawWaDigits = config.venue.whatsappNumber.replace(/\D/g, "");
+  const normalizedWaNumber =
+    rawWaDigits.length === 10 ? `91${rawWaDigits}` : rawWaDigits;
+
+  const whatsappRsvpLink = `https://wa.me/${normalizedWaNumber}?text=${encodeURIComponent(
     `Nomoshkar! RSVP for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}'s Wedding:\n` +
       `Name: ${guestName || "Guest"}\n` +
       `Status: ${attending === "yes" ? `Joyfully Attending (${guestCount} guests)` : "Sending Warm Blessings"}\n` +
@@ -418,8 +422,12 @@ export function RsvpAndBlessingsSection() {
                   }`}
                 >
                   {lang === "bn"
-                    ? "গাঁদা ফুলের মালা ও মিষ্টিমুখ নিয়ে আপনাকে স্বাগত জানাতে আমরা অধীর আগ্রহে অপেক্ষা করছি! নিচে ক্লিক করে হোয়াটসঅ্যাপেও পাঠিয়ে দিতে পারেন।"
-                    : "We cannot wait to welcome you with fresh marigold garlands and mishti! You may also send this confirmation directly to the hosts on WhatsApp with one tap."}
+                    ? config.rsvp.webhookUrl
+                      ? "গাঁদা ফুলের মালা ও মিষ্টিমুখ নিয়ে আপনাকে স্বাগত জানাতে আমরা অধীর আগ্রহে অপেক্ষা করছি! নিচে ক্লিক করে হোয়াটসঅ্যাপেও পাঠিয়ে দিতে পারেন।"
+                      : "আপনার আশীর্বাদ এই ব্রাউজারে সংরক্ষিত হয়েছে। আমাদের কাছে আপনার RSVP পৌঁছাতে নিচের বোতামে ক্লিক করে হোয়াটসঅ্যাপে একটি কপি অবশ্যই পাঠান!"
+                    : config.rsvp.webhookUrl
+                    ? "We cannot wait to welcome you with fresh marigold garlands and mishti! You may also send this confirmation directly to the hosts on WhatsApp with one tap."
+                    : "Your blessing is saved on this device. Please tap below to send your RSVP directly to the hosts on WhatsApp so we can reserve your seats!"}
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

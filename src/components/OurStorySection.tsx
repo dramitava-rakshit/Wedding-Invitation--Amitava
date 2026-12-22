@@ -113,7 +113,9 @@ export function OurStorySection() {
               </div>
 
               <div className="mt-4 pt-3 border-t border-[var(--color-hairline)] flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#5C4F45]">
-                <span>Sequential Serendipity</span>
+                <span className={lang === "bn" ? "font-bn text-xs tracking-normal" : ""}>
+                  {config.story.heading[lang]}
+                </span>
                 <span className="font-bn text-xs tracking-normal text-[var(--color-sindoor)]">
                   ২০১৫ — ২০২৭
                 </span>

@@ -207,8 +207,14 @@ export function EntryStoryGate() {
               </span>
             </button>
           </div>
-          <span className="mt-1.5 text-[9px] tracking-[0.3em] uppercase text-[#F7E5BC]/85">
-            Tap Seal
+          <span
+            className={`mt-1.5 text-[#F7E5BC]/85 ${
+              lang === "bn"
+                ? "font-bn text-xs tracking-normal"
+                : "text-[9px] tracking-[0.3em] uppercase"
+            }`}
+          >
+            {lang === "bn" ? "মোহরে স্পর্শ করুন" : "Tap Seal"}
           </span>
         </div>
 

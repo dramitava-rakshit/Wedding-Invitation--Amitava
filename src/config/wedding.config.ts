@@ -249,7 +249,7 @@ const googleMapsEmbedUrl = env(
 );
 
 const hostPhone = env(process.env.NEXT_PUBLIC_HOST_PHONE, "7980244748(Medha)");
-const whatsappDigits = env(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "7980244748");
+const whatsappDigits = env(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, "917980244748");
 
 const weddingHashtag = env(
   process.env.NEXT_PUBLIC_HASHTAG,
@@ -311,11 +311,11 @@ export const weddingConfig: WeddingConfig = {
       bio: {
         en: env(
           process.env.NEXT_PUBLIC_BRIDE_BIO_EN,
-          "Architect, Rabindra Sangeet devotee, and eternal seeker of monsoon rain."
+          "Nuclear Medicine resident at AIG Hospitals, Hyderabad."
         ),
         bn: env(
           process.env.NEXT_PUBLIC_BRIDE_BIO_BN,
-          "স্থপতি, রবীন্দ্রসঙ্গীত অনুরাগী ও বর্ষার বিকেলের চিরন্তন প্রেমিকা।"
+          "এআইজি হসপিটালস, হায়দ্রাবাদে নিউক্লিয়ার মেডিসিন রেসিডেন্ট।"
         ),
       },
     },
@@ -369,11 +369,11 @@ export const weddingConfig: WeddingConfig = {
       bio: {
         en: env(
           process.env.NEXT_PUBLIC_GROOM_BIO_EN,
-          "Film composer, College Street bookshop wanderer, and keeper of the finest bharer cha spots."
+          "General Surgery resident at Bankura Sammilani Medical College."
         ),
         bn: env(
           process.env.NEXT_PUBLIC_GROOM_BIO_BN,
-          "সুরকার, কলেজ স্ট্রিটের বইপাড়ার নিত্যসঙ্গী ও খাঁটি ভাঁড়ের চায়ের সমঝদার।"
+          "বাঁকুড়া সম্মিলনী মেডিকেল কলেজে জেনারেল সার্জারি রেসিডেন্ট।"
         ),
       },
     },
@@ -395,7 +395,7 @@ export const weddingConfig: WeddingConfig = {
       ),
       bn: env(
         process.env.NEXT_PUBLIC_PROLOGUE_BN,
-        "উত্তর কলকাতার বনেদিয়ানা আর দক্ষিণ কলকাতার বর্ষার সুর—দুটি মন মিলে আঁকছে এক চিরন্তন আলপনা।"
+        "অপরিবর্তনীয় #অ&M_Anastomosis\n— ইয়ে তো হো না হি থা!"
       ),
     },
     enterWithMusicLabel: {
@@ -646,7 +646,7 @@ export const weddingConfig: WeddingConfig = {
 
   ceremonies: [
     {
-      id: "ashirbad",
+      id: "aiburobhat",
       chapterNo: "I",
       name: {
         en: env(process.env.NEXT_PUBLIC_EVENT1_NAME_EN, "Aiburobhat"),
@@ -684,8 +684,8 @@ export const weddingConfig: WeddingConfig = {
         "/illustrations/ritual-aiburobhat.jpg"
       ),
       ritualGuide: {
-        en: "Elders bless the bride and groom with golden husked paddy (dhan) and fresh trefoil grass (durba) symbolizing abundance and longevity, followed by Aiburobhat—the bride and groom's celebratory final bachelor feast served on gleaming kansa platters.",
-        bn: "বয়োজ্যেষ্ঠরা ধান-দূর্বা ও স্বর্ণালঙ্কার দিয়ে পাত্র-পাত্রীকে আশীর্বাদ করেন। এরপর কাঁসার থালায় সাজিয়ে পরিবেশন করা হয় ঐতিহ্যবাহী আইবুড়োভাতের মহাভোজ।",
+        en: "A joyful, heartfelt family feast celebrating the couple's final bachelor meal before the wedding—served with traditional delicacies on gleaming kansa platters amidst laughter, blessings, and warm nostalgia.",
+        bn: "বিবাহের আগে পাত্র-পাত্রীর শেষ আইবুড়ো ভোজ—পরিবারের ভালোবাসা, হাসি-আড্ডা ও আশীর্বাদের মাঝে কাঁসার থালায় সাজিয়ে পরিবেশন করা হয় ঐতিহ্যবাহী বাঙালি মহাভোজ।",
       },
       dressCode: {
         en: env(process.env.NEXT_PUBLIC_EVENT1_DRESS_EN, "Handloom Tussar, Jamdani or Pastel Silk"),

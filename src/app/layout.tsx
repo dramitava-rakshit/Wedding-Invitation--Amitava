@@ -45,8 +45,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: weddingConfig.couple.heroIllustration,
-        width: 1200,
-        height: 1600,
+        width: 1199,
+        height: 1312,
         alt: weddingConfig.seo.siteTitle,
       },
     ],

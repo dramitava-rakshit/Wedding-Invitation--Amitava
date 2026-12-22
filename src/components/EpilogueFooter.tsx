@@ -249,8 +249,14 @@ export function EpilogueFooter() {
             <span>{config.epilogue.familySignature[lang]}</span>
             <Heart className="w-6 h-6 text-[#E53935] fill-[#E53935] drop-shadow-sm" />
           </p>
-          <p className="mt-2 text-[11px] uppercase tracking-[0.26em] text-[#F0CE84]/75">
-            {config.weddingDate.displayDate.en} · {config.couple.hashtag}
+          <p
+            className={`mt-2 text-[11px] text-[#F0CE84]/75 ${
+              lang === "bn"
+                ? "font-bn text-xs tracking-normal"
+                : "uppercase tracking-[0.26em]"
+            }`}
+          >
+            {config.weddingDate.displayDate[lang]} · {config.couple.hashtag}
           </p>
         </div>
 

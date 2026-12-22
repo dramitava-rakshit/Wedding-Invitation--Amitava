@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { Disc3, Pause, Play } from "lucide-react";
+import { Disc3, Menu, Pause, Play, X } from "lucide-react";
 import { useWedding } from "@/context/WeddingContext";
 
 const NAV_LINKS = [
@@ -17,6 +17,7 @@ const NAV_LINKS = [
 export function EditorialNavbar() {
   const { config, lang, toggleLang, hasEntered } = useWedding();
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -24,6 +25,15 @@ export function EditorialNavbar() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   if (!hasEntered) return null;
 
@@ -52,7 +62,11 @@ export function EditorialNavbar() {
               className="object-contain scale-[1.04] illustration-blend"
             />
           </span>
-          <span className="hidden sm:inline-block whitespace-nowrap font-editorial text-lg tracking-wide text-[#1B1410]">
+          <span
+            className={`hidden sm:inline-block whitespace-nowrap text-lg tracking-wide text-[#1B1410] ${
+              lang === "bn" ? "font-bn font-medium tracking-normal" : "font-editorial"
+            }`}
+          >
             {config.couple.bride.firstName[lang]}{" "}
             <span className="italic text-[var(--color-sindoor)]">&amp;</span>{" "}
             {config.couple.groom.firstName[lang]}
@@ -74,34 +88,67 @@ export function EditorialNavbar() {
           ))}
         </div>
 
-        {/* Right Control: Bilingual EN / বাংলা Switch */}
-        <button
-          type="button"
-          onClick={toggleLang}
-          className="inline-flex items-center rounded-full border border-[var(--color-hairline)] bg-[#F3EADC]/90 px-3.5 py-1.5 text-[11px] font-medium tracking-wider text-[#1B1410] hover:border-[var(--color-gold)] transition-colors cursor-pointer shrink-0"
-          aria-label="Toggle between English and Bengali"
-        >
-          <span
-            className={
-              lang === "en"
-                ? "text-[var(--color-sindoor)] font-semibold"
-                : "opacity-55"
-            }
+        {/* Right Controls: Bilingual EN / বাংলা Switch + Mobile Menu */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleLang}
+            className="inline-flex items-center rounded-full border border-[var(--color-hairline)] bg-[#F3EADC]/90 px-3.5 py-1.5 text-[11px] font-medium tracking-wider text-[#1B1410] hover:border-[var(--color-gold)] transition-colors cursor-pointer shrink-0"
+            aria-label="Toggle between English and Bengali"
           >
-            EN
-          </span>
-          <span className="mx-1.5 opacity-30">/</span>
-          <span
-            className={`font-bn ${
-              lang === "bn"
-                ? "text-[var(--color-sindoor)] font-semibold"
-                : "opacity-55"
-            }`}
+            <span
+              className={
+                lang === "en"
+                  ? "text-[var(--color-sindoor)] font-semibold"
+                  : "opacity-55"
+              }
+            >
+              EN
+            </span>
+            <span className="mx-1.5 opacity-30">/</span>
+            <span
+              className={`font-bn ${
+                lang === "bn"
+                  ? "text-[var(--color-sindoor)] font-semibold"
+                  : "opacity-55"
+              }`}
+            >
+              বাংলা
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-[var(--color-hairline)] bg-[#F3EADC]/90 text-[#1B1410] hover:border-[var(--color-gold)] transition-colors cursor-pointer"
           >
-            বাংলা
-          </span>
-        </button>
+            {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
       </nav>
+
+      {menuOpen && (
+        <div className="lg:hidden mx-auto max-w-6xl mt-2 rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC]/95 backdrop-blur-md shadow-[0_14px_38px_rgba(27,20,16,0.12)] px-4 py-3">
+          <div className="grid grid-cols-2 gap-1.5">
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className={`rounded-xl px-3.5 py-2.5 text-center text-[#3D332B] hover:bg-[#F3EADC] hover:text-[var(--color-sindoor)] transition-colors ${
+                  lang === "bn"
+                    ? "font-bn text-sm"
+                    : "font-ui text-xs uppercase tracking-[0.16em]"
+                }`}
+              >
+                {item[lang]}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

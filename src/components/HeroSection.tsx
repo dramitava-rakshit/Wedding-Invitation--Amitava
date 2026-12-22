@@ -211,7 +211,7 @@ export function HeroSection() {
           "SHUBHO DRISHTI",
           "সাত পাক ও মালাবদল",
           config.weddingDate.displayDate.en.toUpperCase(),
-          "গায়ে হলুদ ও আশীর্বাদ",
+          "গায়ে হলুদ ও আইবুড়োভাত",
           "MOTHER'S HUT BANQUET · KRISHNAGAR",
           "বৌভাত ও প্রীতিভোজ",
           config.couple.hashtag,

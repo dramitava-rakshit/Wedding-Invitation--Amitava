@@ -56,7 +56,7 @@ export function RitualsSection() {
             }`}
           >
             {lang === "bn"
-              ? "আশীর্বাদ থেকে বৌভাত—প্রতিটি মাঙ্গলিক আচারের সময়সূচী, স্থান ও তাৎপর্য।"
+              ? "আইবুড়োভাত থেকে বৌভাত—প্রতিটি মাঙ্গলিক আচারের সময়সূচী, স্থান ও তাৎপর্য।"
               : "From dawn turmeric rituals to festive feasts—explore timings, venues, and the stories behind every Bengali ceremony."}
           </p>
         </div>
