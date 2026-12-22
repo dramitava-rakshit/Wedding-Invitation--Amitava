@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { Check, Heart, MessageCircle, Send, Sparkles } from "lucide-react";
 import { InitialBlessing } from "@/config/wedding.config";
@@ -31,6 +31,24 @@ function getServerBlessingsSnapshot(): string {
   return "[]";
 }
 
+function formatBlessingDate(raw: string): string {
+  if (!raw) return "";
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(raw)) return raw;
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return raw;
+  const diffMs = Date.now() - date.getTime();
+  if (diffMs >= 0 && diffMs < 60_000) return "Just now";
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return date.toLocaleDateString();
+  }
+}
+
 export function RsvpAndBlessingsSection() {
   const { config, lang } = useWedding();
 
@@ -44,8 +62,45 @@ export function RsvpAndBlessingsSection() {
   ]);
   const [dietary, setDietary] = useState("Bengali Traditional Feast (Non-Veg)");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot for bots
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [savedRemotely, setSavedRemotely] = useState(false);
+  const [remoteBlessings, setRemoteBlessings] = useState<InitialBlessing[] | null>(
+    null
+  );
+  const [remoteConfigured, setRemoteConfigured] = useState<boolean | null>(null);
+  const [loadingBlessings, setLoadingBlessings] = useState(true);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch("/api/rsvp", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            configured?: boolean;
+            blessings?: InitialBlessing[];
+          } | null
+        ) => {
+          if (ignore || !data) return;
+          setRemoteConfigured(Boolean(data.configured));
+          if (data.configured && Array.isArray(data.blessings)) {
+            setRemoteBlessings(data.blessings);
+          }
+        }
+      )
+      .catch(() => {
+        // Keep local fallback quietly if offline
+      })
+      .finally(() => {
+        if (!ignore) setLoadingBlessings(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const storedBlessingsJson = useSyncExternalStore(
     subscribeBlessings,
@@ -54,16 +109,38 @@ export function RsvpAndBlessingsSection() {
   );
 
   const blessings = useMemo<InitialBlessing[]>(() => {
+    let localParsed: InitialBlessing[] = [];
     try {
       const parsed = JSON.parse(storedBlessingsJson) as InitialBlessing[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return [...parsed, ...config.rsvp.initialBlessings];
-      }
+      if (Array.isArray(parsed)) localParsed = parsed;
     } catch {
-      // Fallback to default config blessings
+      localParsed = [];
+    }
+
+    // When connected to Google Sheets, show the shared live wall (deduplicated)
+    if (remoteConfigured && remoteBlessings !== null) {
+      const seen = new Set<string>();
+      const merged: InitialBlessing[] = [];
+      for (const item of [...remoteBlessings, ...config.rsvp.initialBlessings]) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+      return merged;
+    }
+
+    // Fallback before Google Sheets is configured
+    if (localParsed.length > 0) {
+      return [...localParsed, ...config.rsvp.initialBlessings];
     }
     return config.rsvp.initialBlessings;
-  }, [storedBlessingsJson, config.rsvp.initialBlessings]);
+  }, [
+    storedBlessingsJson,
+    remoteConfigured,
+    remoteBlessings,
+    config.rsvp.initialBlessings,
+  ]);
 
   const toggleEvent = (id: string) => {
     setSelectedEvents((prev) =>
@@ -87,43 +164,65 @@ export function RsvpAndBlessingsSection() {
       submittedAt: new Date().toISOString(),
     };
 
-    // Optional buyer webhook integration (Formspree / Google Sheets / Zapier)
-    if (config.rsvp.webhookUrl) {
-      try {
-        await fetch(config.rsvp.webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      } catch {
-        // Proceed gracefully to confirmation & WhatsApp fallback
+    let wasSavedRemotely = false;
+    let returnedBlessing: InitialBlessing | null = null;
+
+    // Save to shared Google Sheets backend via Next.js API route
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, website }),
+      });
+      if (res.ok) {
+        const result = (await res.json()) as {
+          ok?: boolean;
+          configured?: boolean;
+          savedRemotely?: boolean;
+          blessing?: InitialBlessing | null;
+        };
+        if (typeof result.configured === "boolean") {
+          setRemoteConfigured(result.configured);
+        }
+        wasSavedRemotely = Boolean(result.savedRemotely);
+        returnedBlessing = result.blessing ?? null;
       }
+    } catch {
+      // Proceed gracefully to local fallback & WhatsApp option
     }
 
-    // Append to live Ashirbad Wall if guest left a blessing
+    // Update live Ashirbad Wall immediately if guest left a blessing
     if (message.trim()) {
-      const newBlessing: InitialBlessing = {
+      const newBlessing: InitialBlessing = returnedBlessing ?? {
         id: `user-${Date.now()}`,
         author: guestName.trim(),
         relation: relation.trim() || "Wedding Guest",
         message: message.trim(),
-        timestamp: "Just now",
+        timestamp: new Date().toISOString(),
       };
-      try {
-        const existingRaw = window.localStorage.getItem(STORAGE_KEY);
-        const existing = existingRaw
-          ? (JSON.parse(existingRaw) as InitialBlessing[])
-          : [];
-        window.localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify([newBlessing, ...existing].slice(0, 12))
+
+      if (wasSavedRemotely) {
+        setRemoteBlessings((prev) =>
+          prev ? [newBlessing, ...prev.filter((b) => b.id !== newBlessing.id)] : [newBlessing]
         );
-        window.dispatchEvent(new Event(BLESSINGS_EVENT));
-      } catch {
-        // Ignore storage quota issues
+      } else {
+        try {
+          const existingRaw = window.localStorage.getItem(STORAGE_KEY);
+          const existing = existingRaw
+            ? (JSON.parse(existingRaw) as InitialBlessing[])
+            : [];
+          window.localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify([newBlessing, ...existing].slice(0, 12))
+          );
+          window.dispatchEvent(new Event(BLESSINGS_EVENT));
+        } catch {
+          // Ignore storage quota issues
+        }
       }
     }
 
+    setSavedRemotely(wasSavedRemotely);
     setSubmitting(false);
     setSubmitted(true);
   };
@@ -378,6 +477,18 @@ export function RsvpAndBlessingsSection() {
                   />
                 </div>
 
+                {/* Hidden anti-spam honeypot field */}
+                <input
+                  type="text"
+                  name="website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+
                 <button
                   type="submit"
                   disabled={submitting}
@@ -422,11 +533,11 @@ export function RsvpAndBlessingsSection() {
                   }`}
                 >
                   {lang === "bn"
-                    ? config.rsvp.webhookUrl
-                      ? "গাঁদা ফুলের মালা ও মিষ্টিমুখ নিয়ে আপনাকে স্বাগত জানাতে আমরা অধীর আগ্রহে অপেক্ষা করছি! নিচে ক্লিক করে হোয়াটসঅ্যাপেও পাঠিয়ে দিতে পারেন।"
+                    ? savedRemotely
+                      ? "আপনার উপস্থিতি ও আশীর্বাদ সফলভাবে সংরক্ষিত হয়েছে এবং শুভাশীর্বাদ দেওয়ালে সবার জন্য প্রকাশিত হয়েছে! চাইলে হোয়াটসঅ্যাপেও একটি কপি পাঠাতে পারেন।"
                       : "আপনার আশীর্বাদ এই ব্রাউজারে সংরক্ষিত হয়েছে। আমাদের কাছে আপনার RSVP পৌঁছাতে নিচের বোতামে ক্লিক করে হোয়াটসঅ্যাপে একটি কপি অবশ্যই পাঠান!"
-                    : config.rsvp.webhookUrl
-                    ? "We cannot wait to welcome you with fresh marigold garlands and mishti! You may also send this confirmation directly to the hosts on WhatsApp with one tap."
+                    : savedRemotely
+                    ? "Your RSVP and blessing are saved and now visible to everyone on the Ashirbad Wall! You may also send a quick copy to the hosts on WhatsApp."
                     : "Your blessing is saved on this device. Please tap below to send your RSVP directly to the hosts on WhatsApp so we can reserve your seats!"}
                 </p>
 
@@ -451,6 +562,7 @@ export function RsvpAndBlessingsSection() {
                       setGuestName("");
                       setRelation("");
                       setMessage("");
+                      setSavedRemotely(false);
                     }}
                     className="rounded-full border border-[var(--color-hairline)] px-5 py-3 text-xs uppercase tracking-[0.16em] text-[#5C4F45] hover:text-[#1B1410] cursor-pointer"
                   >
@@ -476,7 +588,15 @@ export function RsvpAndBlessingsSection() {
             </div>
 
             <div className="space-y-4 max-h-[540px] overflow-y-auto pr-1">
-              {blessings.length === 0 ? (
+              {loadingBlessings && blessings.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[var(--color-hairline)] bg-[#FAF5EC]/70 p-8 text-center">
+                  <p className="text-sm text-[#7A6A5B]">
+                    {lang === "bn"
+                      ? "শুভাশীর্বাদ লোড হচ্ছে..."
+                      : "Loading blessings..."}
+                  </p>
+                </div>
+              ) : blessings.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-[var(--color-hairline)] bg-[#FAF5EC]/70 p-8 text-center">
                   <Heart className="w-6 h-6 mx-auto text-[var(--color-gold)]/70 mb-3" />
                   <p
@@ -490,29 +610,38 @@ export function RsvpAndBlessingsSection() {
                   </p>
                 </div>
               ) : (
-                blessings.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC] p-5 shadow-sm"
-                  >
-                    <p className="font-editorial italic text-lg text-[#2C231D] leading-relaxed">
-                      “{item.message}”
-                    </p>
-                    <div className="mt-3 pt-2.5 border-t border-[var(--color-hairline)] flex items-center justify-between gap-2 text-xs">
-                      <div>
-                        <span className="font-semibold text-[#1B1410]">
-                          {item.author}
-                        </span>
-                        <span className="text-[#7A6A5B] ml-2">
-                          · {item.relation}
+                blessings.map((item) => {
+                  const isBengaliNote = /[\u0980-\u09FF]/.test(item.message);
+                  return (
+                    <article
+                      key={item.id}
+                      className="rounded-2xl border border-[var(--color-hairline)] bg-[#FAF5EC] p-5 shadow-sm"
+                    >
+                      <p
+                        className={`text-[#2C231D] leading-relaxed ${
+                          isBengaliNote
+                            ? "font-bn text-base"
+                            : "font-editorial italic text-lg"
+                        }`}
+                      >
+                        “{item.message}”
+                      </p>
+                      <div className="mt-3 pt-2.5 border-t border-[var(--color-hairline)] flex items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span className="font-semibold text-[#1B1410]">
+                            {item.author}
+                          </span>
+                          <span className="text-[#7A6A5B] ml-2">
+                            · {item.relation}
+                          </span>
+                        </div>
+                        <span className="text-[10px] uppercase tracking-wider text-[#9A8B7D] whitespace-nowrap">
+                          {formatBlessingDate(item.timestamp)}
                         </span>
                       </div>
-                      <span className="text-[10px] uppercase tracking-wider text-[#9A8B7D]">
-                        {item.timestamp}
-                      </span>
-                    </div>
-                  </article>
-                ))
+                    </article>
+                  );
+                })
               )}
             </div>
           </div>
