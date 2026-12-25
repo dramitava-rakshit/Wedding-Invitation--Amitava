@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  ...(process.env.VERCEL
+    ? {}
+    : {
+        experimental: {
+          turbopackPluginRuntimeStrategy: "forceWorkerThreads" as const,
+        },
+      }),
   turbopack: {
     rules: {
       "*.css": {

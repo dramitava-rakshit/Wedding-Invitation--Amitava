@@ -237,7 +237,7 @@ export function RsvpAndBlessingsSection() {
     rawWaDigits.length === 10 ? `91${rawWaDigits}` : rawWaDigits;
 
   const whatsappRsvpLink = `https://wa.me/${normalizedWaNumber}?text=${encodeURIComponent(
-    `Nomoshkar! RSVP for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}'s Wedding:\n` +
+    `Nomoshkar! RSVP for ${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}'s Wedding:\n` +
       `Name: ${guestName || "Guest"}\n` +
       `Status: ${attending === "yes" ? `Joyfully Attending (${guestCount} guests)` : "Sending Warm Blessings"}\n` +
       (attending === "yes" ? `Events: ${selectedEventNames || "Shubho Bibaho"}\nDining: ${dietary}\n` : "") +
@@ -367,7 +367,7 @@ export function RsvpAndBlessingsSection() {
                       onChange={(e) => setRelation(e.target.value)}
                       placeholder={
                         lang === "bn"
-                          ? "যেমন: পাত্রীর বন্ধু · সল্টলেক"
+                          ? "যেমন: পাত্রের বন্ধু · সল্টলেক"
                           : "e.g., Groom's Cousin · Mumbai"
                       }
                       className="w-full rounded-xl border border-[var(--color-hairline)] bg-white/80 px-4 py-2.5 text-sm text-[#1B1410] placeholder:text-[#9A8B7D] focus:border-[var(--color-sindoor)] focus:outline-none"
@@ -471,7 +471,7 @@ export function RsvpAndBlessingsSection() {
                     placeholder={
                       lang === "bn"
                         ? "আপনার ভালোবাসা ও আশীর্বাদ লিখুন..."
-                        : `Write a warm wish or memory for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}...`
+                        : `Write a warm wish or memory for ${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}...`
                     }
                     className="w-full rounded-xl border border-[var(--color-hairline)] bg-white/80 px-4 py-2.5 text-sm text-[#1B1410] placeholder:text-[#9A8B7D] focus:border-[var(--color-sindoor)] focus:outline-none resize-none"
                   />
@@ -606,7 +606,7 @@ export function RsvpAndBlessingsSection() {
                   >
                     {lang === "bn"
                       ? "এখনো কোনো আশীর্বাদ নেই। প্রথম শুভাশীর্বাদ বার্তাটি আপনিই লিখুন।"
-                      : `Be the first to leave a blessing for ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}.`}
+                      : `Be the first to leave a blessing for ${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}.`}
                   </p>
                 </div>
               ) : (

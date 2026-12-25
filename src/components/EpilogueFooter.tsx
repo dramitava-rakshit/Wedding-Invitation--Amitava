@@ -147,7 +147,12 @@ function KuloOrnament({ className = "" }: { className?: string }) {
 
 export function EpilogueFooter() {
   const { config, lang } = useWedding();
-  const isIllustration = config.couple.footerPhotoUrl.startsWith("/illustrations/");
+  const isTransparentCutout = config.couple.footerPhotoUrl
+    .toLowerCase()
+    .endsWith(".png");
+  const isIllustration =
+    config.couple.footerPhotoUrl.startsWith("/illustrations/") &&
+    !isTransparentCutout;
 
   return (
     <footer
@@ -186,28 +191,58 @@ export function EpilogueFooter() {
 
       <div className="relative z-10 mx-auto max-w-3xl text-center">
         {/* Arched Gold-Framed Couple Portrait with Flanking Gachkouto & Kulo */}
-        <div className="relative mx-auto w-[270px] sm:w-[380px] pt-2 pb-4">
-          <div className="relative aspect-[5/4] w-full rounded-t-[190px] rounded-b-xl border-2 border-[#E6C275] bg-[#FAF5EC] p-2 shadow-[0_24px_65px_rgba(24,2,5,0.52)] overflow-hidden">
-            <div className="relative w-full h-full rounded-t-[180px] rounded-b-lg overflow-hidden bg-[#FAF5EC]">
+        <div
+          className={`relative mx-auto pt-2 pb-4 ${
+            isTransparentCutout
+              ? "w-[300px] sm:w-[428px]"
+              : "w-[270px] sm:w-[380px]"
+          }`}
+        >
+          {isTransparentCutout ? (
+            <div className="relative aspect-[1/1.02] w-full">
               <Image
                 src={config.couple.footerPhotoUrl}
-                alt={`${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}`}
+                alt={`${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}`}
                 fill
-                sizes="(max-width: 640px) 270px, 380px"
-                className={
-                  isIllustration
-                    ? "object-contain illustration-blend"
-                    : "object-cover object-[49%_22%]"
-                }
+                sizes="(max-width: 640px) 300px, 428px"
+                className="object-contain object-bottom drop-shadow-[0_18px_36px_rgba(18,1,4,0.55)]"
               />
             </div>
-          </div>
+          ) : (
+            <div className="relative aspect-[5/4] w-full rounded-t-[190px] rounded-b-xl border-2 border-[#E6C275] bg-[#FAF5EC] p-2 shadow-[0_24px_65px_rgba(24,2,5,0.52)] overflow-hidden">
+              <div className="relative w-full h-full rounded-t-[180px] rounded-b-lg overflow-hidden bg-[#FAF5EC]">
+                <Image
+                  src={config.couple.footerPhotoUrl}
+                  alt={`${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}`}
+                  fill
+                  sizes="(max-width: 640px) 270px, 380px"
+                  className={
+                    isIllustration
+                      ? "object-contain illustration-blend"
+                      : "object-cover object-[49%_22%]"
+                  }
+                />
+              </div>
+            </div>
+          )}
 
           {/* Left Flanking Gachkouto Sindoor Box */}
-          <GachkoutoOrnament className="absolute -bottom-2 -left-10 sm:-left-16 w-24 sm:w-32 h-auto drop-shadow-[0_12px_22px_rgba(0,0,0,0.45)] pointer-events-none" />
+          <GachkoutoOrnament
+            className={`absolute pointer-events-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.45)] h-auto ${
+              isTransparentCutout
+                ? "bottom-0 -left-2 sm:-left-[1.7rem] w-[4.5rem] sm:w-[5.9rem]"
+                : "-bottom-2 -left-10 sm:-left-16 w-24 sm:w-32"
+            }`}
+          />
 
           {/* Right Flanking Ruffled Red-Bordered Kulo */}
-          <KuloOrnament className="absolute -bottom-3 -right-10 sm:-right-16 w-28 sm:w-36 h-auto drop-shadow-[0_12px_22px_rgba(0,0,0,0.45)] pointer-events-none" />
+          <KuloOrnament
+            className={`absolute pointer-events-none drop-shadow-[0_12px_22px_rgba(0,0,0,0.45)] h-auto ${
+              isTransparentCutout
+                ? "bottom-0 -right-4 sm:-right-[2.25rem] w-[5.6rem] sm:w-[7.3rem]"
+                : "-bottom-3 -right-10 sm:-right-16 w-28 sm:w-36"
+            }`}
+          />
         </div>
 
         {/* Eyebrow: শেষের মিষ্টি কথাটি */}

@@ -89,10 +89,13 @@ export function SubhodrishtiCountdownSection() {
   const handleCalendarDownload = () => {
     const start = new Date(config.weddingDate.targetIso);
     const end = new Date(start.getTime() + 4.5 * 60 * 60 * 1000);
+    const bibahoEvent = config.ceremonies.find((c) => c.id === "shubho-bibaho");
     downloadIcsEvent({
       title: config.weddingDate.calendarSummary,
-      description: `${config.couple.bride.fullName.en} & ${config.couple.groom.fullName.en} — Bengali Wedding Celebration (${config.weddingDate.bengaliPanjikaDate}).`,
-      location: `${config.venue.name.en}, ${config.venue.addressLine1}, ${config.venue.addressLine2}`,
+      description: `${config.couple.groom.fullName.en} & ${config.couple.bride.fullName.en} — Bengali Wedding Celebration (${config.weddingDate.bengaliPanjikaDate}).`,
+      location: bibahoEvent
+        ? `${bibahoEvent.venueName.en}, ${bibahoEvent.venueAddress}`
+        : `${config.venue.name.en}, ${config.venue.addressLine1}, ${config.venue.addressLine2}`,
       startIso: start.toISOString(),
       endIso: end.toISOString(),
       filename: "shubho-bibaho-wedding",

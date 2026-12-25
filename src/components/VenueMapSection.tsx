@@ -15,8 +15,11 @@ import { SplitHeading } from "./EditorialMotion";
 export function VenueMapSection() {
   const { config, lang } = useWedding();
 
+  const bibahoEvent = config.ceremonies.find((c) => c.id === "shubho-bibaho");
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
-    `You're invited to ${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en}'s Bengali Wedding on ${config.weddingDate.displayDate.en} at ${config.venue.name.en}, ${config.venue.addressLine1}. Directions: ${config.venue.googleMapsUrl}`
+    `You're invited to ${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en}'s Bengali Wedding on ${config.weddingDate.displayDate.en}` +
+      (bibahoEvent ? ` (${bibahoEvent.venueName.en}, Krishnagar)` : "") +
+      `. Directions to ${config.venue.name.en}, ${config.venue.addressLine1}: ${config.venue.googleMapsUrl}`
   )}`;
 
   return (
@@ -88,7 +91,7 @@ export function VenueMapSection() {
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-sindoor)]/10 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-[var(--color-sindoor)] font-semibold">
                 <MapPin className="w-3 h-3" />
                 <span>
-                  {lang === "bn" ? "মূল বিবাহ প্রাঙ্গণ" : "Primary Wedding Venue"}
+                  {lang === "bn" ? "মূল আমন্ত্রণ প্রাঙ্গণ" : "Primary Venue"}
                 </span>
               </span>
 

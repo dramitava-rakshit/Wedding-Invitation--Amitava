@@ -62,7 +62,7 @@ export function HeroSection() {
                   as="h1"
                   immediate
                   delay={0.25}
-                  text={bride.firstName[lang]}
+                  text={groom.firstName[lang]}
                   className={`leading-[0.9] tracking-[-0.02em] text-[#1B1410] ${
                     lang === "bn"
                       ? "font-bn text-5xl sm:text-7xl xl:text-[5.25rem] font-semibold"
@@ -80,7 +80,7 @@ export function HeroSection() {
                   as="p"
                   immediate
                   delay={0.45}
-                  text={groom.firstName[lang]}
+                  text={bride.firstName[lang]}
                   className={`leading-[0.92] tracking-[-0.02em] text-[#1B1410] ${
                     lang === "bn"
                       ? "font-bn text-5xl sm:text-7xl xl:text-[5.25rem] font-semibold"
@@ -98,8 +98,8 @@ export function HeroSection() {
               className="mt-5 font-bn text-lg sm:text-xl text-[#5C4F45]"
             >
               {lang === "en"
-                ? `${bride.firstName.bn} ও ${groom.firstName.bn}-এর শুভ বিবাহ`
-                : `${bride.firstName.en} & ${groom.firstName.en} · Shubho Bibaho`}
+                ? `${groom.firstName.bn} ও ${bride.firstName.bn}-এর শুভ বিবাহ`
+                : `${groom.firstName.en} & ${bride.firstName.en} · Shubho Bibaho`}
             </motion.p>
 
             {/* Sacred Shloka Callout */}
@@ -179,7 +179,7 @@ export function HeroSection() {
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-[208px] rounded-b-xl bg-[#FAF5EC]">
                   <Image
                     src={config.couple.heroIllustration}
-                    alt={`${bride.fullName.en} and ${groom.fullName.en} — Traditional Bengali Shubho Drishti Portrait`}
+                    alt={`${groom.fullName.en} and ${bride.fullName.en} — Traditional Bengali Shubho Drishti Portrait`}
                     fill
                     priority
                     sizes="(max-width: 768px) 92vw, 460px"

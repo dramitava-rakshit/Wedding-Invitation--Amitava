@@ -150,7 +150,7 @@ export function FamiliesAndLetterSection() {
             </p>
             <SplitHeading
               as="h2"
-              text={lang === "bn" ? "পাত্রী ও পাত্র" : "Bride & Groom"}
+              text={lang === "bn" ? "পাত্র ও পাত্রী" : "Groom & Bride"}
               className={`mt-2 text-4xl sm:text-6xl text-[#F0CE84] ${
                 lang === "bn"
                   ? "font-bn font-bold"
@@ -159,20 +159,20 @@ export function FamiliesAndLetterSection() {
             />
           </div>
 
-          {/* Bride & Groom Arched Portrait Cards Joined by Ganthchhora */}
+          {/* Groom & Bride Arched Portrait Cards Joined by Ganthchhora */}
           <div className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-8 lg:gap-6 items-center">
-            {/* Left Arch Card: Bride (পাত্রী) */}
+            {/* Left Arch Card: Groom (পাত্র) */}
             <div className="w-full flex justify-center">
               <HeritageArchCard
-                roleLabel={lang === "bn" ? "পাত্রী" : "Bride"}
-                fullName={bride.fullName[lang]}
-                photoUrl={bride.photoUrl}
+                roleLabel={lang === "bn" ? "পাত্র" : "Groom"}
+                fullName={groom.fullName[lang]}
+                photoUrl={groom.photoUrl}
                 fatherLabel={lang === "bn" ? "পিতা" : "Father"}
-                fatherName={bride.father[lang]}
+                fatherName={groom.father[lang]}
                 motherLabel={lang === "bn" ? "মাতা" : "Mother"}
-                motherName={bride.mother[lang]}
+                motherName={groom.mother[lang]}
                 addressLabel={lang === "bn" ? "ঠিকানা" : "Address"}
-                addressText={bride.address[lang]}
+                addressText={groom.address[lang]}
                 lang={lang}
               />
             </div>
@@ -190,18 +190,18 @@ export function FamiliesAndLetterSection() {
               )}
             </div>
 
-            {/* Right Arch Card: Groom (পাত্র) */}
+            {/* Right Arch Card: Bride (পাত্রী) */}
             <div className="w-full flex justify-center">
               <HeritageArchCard
-                roleLabel={lang === "bn" ? "পাত্র" : "Groom"}
-                fullName={groom.fullName[lang]}
-                photoUrl={groom.photoUrl}
+                roleLabel={lang === "bn" ? "পাত্রী" : "Bride"}
+                fullName={bride.fullName[lang]}
+                photoUrl={bride.photoUrl}
                 fatherLabel={lang === "bn" ? "পিতা" : "Father"}
-                fatherName={groom.father[lang]}
+                fatherName={bride.father[lang]}
                 motherLabel={lang === "bn" ? "মাতা" : "Mother"}
-                motherName={groom.mother[lang]}
+                motherName={bride.mother[lang]}
                 addressLabel={lang === "bn" ? "ঠিকানা" : "Address"}
-                addressText={groom.address[lang]}
+                addressText={bride.address[lang]}
                 lang={lang}
               />
             </div>

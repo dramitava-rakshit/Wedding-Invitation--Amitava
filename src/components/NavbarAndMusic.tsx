@@ -67,9 +67,9 @@ export function EditorialNavbar() {
               lang === "bn" ? "font-bn font-medium tracking-normal" : "font-editorial"
             }`}
           >
-            {config.couple.bride.firstName[lang]}{" "}
+            {config.couple.groom.firstName[lang]}{" "}
             <span className="italic text-[var(--color-sindoor)]">&amp;</span>{" "}
-            {config.couple.groom.firstName[lang]}
+            {config.couple.bride.firstName[lang]}
           </span>
         </a>
 

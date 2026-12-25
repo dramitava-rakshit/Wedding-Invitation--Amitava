@@ -184,7 +184,7 @@ export function EntryStoryGate() {
             <CircularSealText
               size={244}
               color="#F0D395"
-              text={`SHUBHO BIBAHO • ${config.couple.bride.firstName.en.toUpperCase()} & ${config.couple.groom.firstName.en.toUpperCase()} •`}
+              text={`SHUBHO BIBAHO • ${config.couple.groom.firstName.en.toUpperCase()} & ${config.couple.bride.firstName.en.toUpperCase()} •`}
               className="w-[216px] h-[216px] sm:w-[248px] sm:h-[248px] opacity-95"
             />
 
@@ -224,9 +224,9 @@ export function EntryStoryGate() {
             lang === "bn" ? "font-bn font-semibold" : "font-editorial font-light"
           }`}
         >
-          {brideName}{" "}
+          {groomName}{" "}
           <span className="font-editorial italic text-[#F0D395]">&amp;</span>{" "}
-          {groomName}
+          {brideName}
         </h1>
 
         {/* Poetic Prologue Story Hook */}

@@ -105,9 +105,8 @@ export function CircularSealText({
   const reactId = React.useId().replace(/:/g, "");
   const id = `circle-seal-${reactId}`;
   const pathRadius = 80;
-  const circumference = 2 * Math.PI * pathRadius;
   const cardinals = [0, 45, 90, 135, 180, 225, 270, 315];
-  const trimmedText = text.trim();
+  const coreText = text.replace(/^[•·\s]+|[•·\s]+$/g, "").trim();
 
   return (
     <svg
@@ -119,9 +118,10 @@ export function CircularSealText({
       aria-hidden="true"
     >
       <defs>
+        {/* Path starts at 9 o'clock so 25% is top center (12 o'clock) and 75% is bottom center (6 o'clock) */}
         <path
           id={id}
-          d={`M 100, ${100 - pathRadius} a ${pathRadius},${pathRadius} 0 1,1 0,${pathRadius * 2} a ${pathRadius},${pathRadius} 0 1,1 0,-${pathRadius * 2}`}
+          d={`M ${100 - pathRadius}, 100 a ${pathRadius},${pathRadius} 0 1,1 ${pathRadius * 2},0 a ${pathRadius},${pathRadius} 0 1,1 -${pathRadius * 2},0`}
         />
       </defs>
 
@@ -166,17 +166,32 @@ export function CircularSealText({
         />
       ))}
 
+      {/* Symmetrical dot separators at 9 o'clock & 3 o'clock (exact midpoints between halves) */}
+      <circle cx={100 - pathRadius} cy="100" r="1.8" fill={color} fillOpacity="0.9" />
+      <circle cx={100 + pathRadius} cy="100" r="1.8" fill={color} fillOpacity="0.9" />
+
       <text
         fill={color}
-        fontSize="8.8"
-        letterSpacing="2.4"
-        textLength={Math.round(circumference - 16)}
-        lengthAdjust="spacing"
+        fontSize="8.6"
+        letterSpacing="1.05"
         dominantBaseline="central"
+        textAnchor="middle"
         className="font-ui uppercase font-medium"
       >
-        <textPath href={`#${id}`} startOffset="0%">
-          {trimmedText}
+        <textPath href={`#${id}`} startOffset="25%">
+          {coreText}
+        </textPath>
+      </text>
+      <text
+        fill={color}
+        fontSize="8.6"
+        letterSpacing="1.05"
+        dominantBaseline="central"
+        textAnchor="middle"
+        className="font-ui uppercase font-medium"
+      >
+        <textPath href={`#${id}`} startOffset="75%">
+          {coreText}
         </textPath>
       </text>
     </svg>

@@ -248,7 +248,7 @@ export function RitualsSection() {
                       type="button"
                       onClick={() =>
                         downloadIcsEvent({
-                          title: `${config.couple.bride.firstName.en} & ${config.couple.groom.firstName.en} — ${event.name.en}`,
+                          title: `${config.couple.groom.firstName.en} & ${config.couple.bride.firstName.en} — ${event.name.en}`,
                           description: event.subtitle.en,
                           location: `${event.venueName.en}, ${event.venueAddress}`,
                           startIso: event.startIso,
